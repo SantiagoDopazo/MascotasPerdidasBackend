@@ -1,36 +1,31 @@
 package mascotasperdidas.security;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.security.authentication.BadCredentialsException;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class JwtServiceTest {
 
-    private JwtService jwtService;
-    private final String SECRET = "ClaveSecretaMascotasPerdidas2026LargaParaSeguridad";
-    private final String EMAIL = "test@test.com";
-
-    @BeforeEach
-    void setUp() {
-        jwtService = new JwtService();
-        ReflectionTestUtils.setField(jwtService, "secretKey", SECRET);
-        ReflectionTestUtils.setField(jwtService, "accessExpiration", 43200000L);
-        ReflectionTestUtils.setField(jwtService, "refreshExpiration", 2592000000L);
-    }
+    private static final String EMAIL = "test@test.com";
+    private final JwtService jwtService = new JwtService(
+            "test-only-key-for-mascotas-perdidas-unit-tests", 43_200_000L, 2_592_000_000L);
 
     @Test
     void shouldGenerateValidAccessToken() {
         String token = jwtService.generateAccessToken(EMAIL);
-        assertNotNull(token);
-        assertEquals(EMAIL, jwtService.extractUsername(token));
+
+        assertEquals(EMAIL, jwtService.readAccessSubject(token));
+        assertThrows(BadCredentialsException.class, () -> jwtService.readRefreshSubject(token));
     }
 
     @Test
-    void shouldValidateTokenCorrectly() {
-        String token = jwtService.generateAccessToken(EMAIL);
-        assertTrue(jwtService.isTokenValid(token, EMAIL));
-        assertFalse(jwtService.isTokenValid(token, "test2@test.com"));
+    void shouldGenerateValidRefreshToken() {
+        String token = jwtService.generateRefreshToken(EMAIL);
+
+        assertEquals(EMAIL, jwtService.readRefreshSubject(token));
+        assertThrows(BadCredentialsException.class, () -> jwtService.readAccessSubject(token));
     }
 }
+

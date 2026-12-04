@@ -13,12 +13,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Optional;
+import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,14 +61,13 @@ class AuthServiceTest {
         assertNotNull(response);
         assertEquals("tokenDeAccesoSimulado", response.token());
         assertEquals("tokenDeRefrescoSimulado", response.refreshToken());
-        assertEquals("Bearer", response.tipo());
+        assertEquals("Bearer", response.tokenType());
     }
 
     @Test
     void shouldRegisterSuccessfully() {
-        RegisterRequest request = new RegisterRequest("juli", "juli@test.com", "soyuncrack");;
+        RegisterRequest request = new RegisterRequest("juli", "juli@test.com", "soyuncrack");
 
-        when(userRepository.existsByEmail("juli@test.com")).thenReturn(false);
         when(passwordEncoder.encode("soyuncrack")).thenReturn("contraseniaEncriptada");
 
         UsuarioResponse response = authService.register(request);
@@ -77,11 +79,15 @@ class AuthServiceTest {
 
     @Test
     void shouldThrowExceptionWhenRegisteringExistingEmail() {
-        RegisterRequest request = new RegisterRequest("User", "existente@test.com", "pass");
-        when(userRepository.existsByEmail("existente@test.com")).thenReturn(true);
-        assertThrows(IllegalArgumentException.class, () -> {
-            authService.register(request);
-        });
-        verify(userRepository, never()).save(any(User.class));
+        RegisterRequest request = new RegisterRequest("User", "existente@test.com", "password");
+        when(passwordEncoder.encode(request.password())).thenReturn("passwordHash");
+        SQLException duplicateEmail = new SQLException("Duplicate email", "23505");
+        when(userRepository.save(any(User.class)))
+                .thenThrow(new DataIntegrityViolationException("Duplicate email", duplicateEmail));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> authService.register(request));
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
     }
 }
+
