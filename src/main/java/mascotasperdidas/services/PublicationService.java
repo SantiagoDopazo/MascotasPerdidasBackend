@@ -40,29 +40,29 @@ public class PublicationService {
 
     @Transactional
     public Long create(User author, PublicacionRequest request) {
-        if (request.fecha().isAfter(LocalDate.now(PUBLICATION_ZONE))) {
+        if (request.occurredOn().isAfter(LocalDate.now(PUBLICATION_ZONE))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha no puede ser futura");
         }
-        var pet = new PetCharacteristics(request.tipoAnimal(), request.size(), request.colors(), request.distinctiveMarks());
-        var location = new Location(request.latitude(), request.longitude(), request.zona());
-        var photos = request.fotos().stream().map(Photo::new).toList();
-        var publication = new Publication(author, request.estado(), request.titulo(), request.descripcion(),
-                pet, location, request.fecha().atStartOfDay(PUBLICATION_ZONE).toInstant(), photos);
+        var pet = new PetCharacteristics(request.species(), request.size(), request.colors(), request.distinctiveMarks());
+        var location = new Location(request.latitude(), request.longitude(), request.zone());
+        var photos = request.photos().stream().map(Photo::new).toList();
+        var publication = new Publication(author, request.type(), request.title(), request.description(),
+                pet, location, request.occurredOn().atStartOfDay(PUBLICATION_ZONE).toInstant(), photos);
         return publications.save(publication).getId();
     }
 
     @Transactional(readOnly = true)
     public PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size) {
-        var from = request.fechaDesde();
-        var to = request.fechaHasta();
+        var from = request.dateFrom();
+        var to = request.dateTo();
         if (from != null && to != null && from.isAfter(to)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fechaDesde debe ser anterior o igual a fechaHasta");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dateFrom debe ser anterior o igual a dateTo");
         }
 
         var filter = new PublicationFilter(
-                request.tipoAnimal(),
-                request.estado(),
-                request.zona(),
+                request.species(),
+                request.type(),
+                request.zone(),
                 from == null ? null : from.atStartOfDay(PUBLICATION_ZONE).toInstant(),
                 to == null ? null : to.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant());
         Page<Publication> result = publications.findAll(PublicationSpecifications.activeWith(filter),

@@ -15,19 +15,19 @@ import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.UniqueElements;
 
 public record PublicacionRequest(
-        @NotNull Species tipoAnimal,
-        @NotNull PublicationType estado,
-        @NotBlank @Size(max = 120) String titulo,
-        @NotBlank @Size(max = 2000) String descripcion,
-        @NotBlank @Size(max = 100) String zona,
-        @NotNull LocalDate fecha,
+        @NotNull Species species,
+        @NotNull PublicationType type,
+        @NotBlank @Size(max = 120) String title,
+        @NotBlank @Size(max = 2000) String description,
+        @NotBlank @Size(max = 100) String zone,
+        @NotNull LocalDate occurredOn,
         @NotNull PetSize size,
         @NotBlank String colors,
         String distinctiveMarks,
         @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
         @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude,
-        @UniqueElements List<@NotBlank @Size(max = 500) @URL(regexp = "https?://[^/\\s?#]+(?:[/?#]\\S*)?") String> fotos) {
+        @UniqueElements List<@NotBlank @Size(max = 500) @URL(regexp = "https?://[^/\\s?#]+(?:[/?#]\\S*)?") String> photos) {
     public PublicacionRequest {
-        fotos = fotos == null ? List.of() : fotos;
+        photos = photos == null ? List.of() : photos;
     }
 }

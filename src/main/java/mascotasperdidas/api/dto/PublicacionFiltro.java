@@ -8,9 +8,9 @@ import mascotasperdidas.publication.PublicationType;
 import mascotasperdidas.publication.Species;
 
 public record PublicacionFiltro(
-        Species tipoAnimal,
-        PublicationType estado,
-        String zona,
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDesde,
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta) {
+        Species species,
+        PublicationType type,
+        String zone,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 }

@@ -6,21 +6,21 @@ public class ErrorResponse {
 
     private int status;
     private String error;
-    private String mensaje;
+    private String message;
     private String timestamp;
 
     public ErrorResponse() {
     }
 
-    public ErrorResponse(int status, String error, String mensaje, String timestamp) {
+    public ErrorResponse(int status, String error, String message, String timestamp) {
         this.status = status;
         this.error = error;
-        this.mensaje = mensaje;
+        this.message = message;
         this.timestamp = timestamp;
     }
 
-    public static ErrorResponse of(int status, String error, String mensaje) {
-        return new ErrorResponse(status, error, mensaje, LocalDateTime.now().toString());
+    public static ErrorResponse of(int status, String error, String message) {
+        return new ErrorResponse(status, error, message, LocalDateTime.now().toString());
     }
 
     public int getStatus() {
@@ -39,12 +39,12 @@ public class ErrorResponse {
         this.error = error;
     }
 
-    public String getMensaje() {
-        return mensaje;
+    public String getMessage() {
+        return message;
     }
 
-    public void setMensaje(String mensaje) {
-        this.mensaje = mensaje;
+    public void setMessage(String message) {
+        this.message = message;
     }
 
     public String getTimestamp() {

@@ -9,13 +9,13 @@ import mascotasperdidas.publication.Species;
 
 public record PublicacionResponse(
         Long id,
-        Species tipoAnimal,
-        PublicationType estado,
-        String titulo,
-        String descripcion,
-        String zona,
-        LocalDate fecha,
-        LocalDateTime fechaCreacion,
-        AutorResponse autor,
-        List<FotoResponse> fotos) {
+        Species species,
+        PublicationType type,
+        String title,
+        String description,
+        String zone,
+        LocalDate occurredOn,
+        LocalDateTime createdAt,
+        AutorResponse author,
+        List<FotoResponse> photos) {
 }
