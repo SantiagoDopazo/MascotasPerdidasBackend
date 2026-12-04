@@ -1,5 +1,6 @@
 package mascotasperdidas.controllers;
 
+import jakarta.validation.Valid;
 import mascotasperdidas.api.dto.*;
 import mascotasperdidas.services.AuthService;
 import org.springframework.http.ResponseEntity;
@@ -16,13 +17,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
     @PostMapping("/register")
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
-    public UsuarioResponse register(@RequestBody RegisterRequest request) {
+    public UsuarioResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
     }
 

@@ -1,75 +1,77 @@
 package mascotasperdidas.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.function.Function;
 
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secretKey;
+    private static final String TOKEN_USE = "token_use";
+    private static final String ACCESS = "access";
+    private static final String REFRESH = "refresh";
 
-    @Value("${jwt.access.expiration}")
-    private long accessExpiration;
+    private final SecretKey signingKey;
+    private final long accessExpiration;
+    private final long refreshExpiration;
 
-    @Value("${jwt.refresh.expiration}")
-    private long refreshExpiration;
+    public JwtService(@Value("${jwt.secret}") String secret,
+                      @Value("${jwt.access.expiration}") long accessExpiration,
+                      @Value("${jwt.refresh.expiration}") long refreshExpiration) {
+        this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.accessExpiration = accessExpiration;
+        this.refreshExpiration = refreshExpiration;
+    }
 
     public String generateAccessToken(String email) {
-        return buildToken(email, accessExpiration);
+        return buildToken(email, ACCESS, accessExpiration);
     }
 
     public String generateRefreshToken(String email) {
-        return buildToken(email, refreshExpiration);
+        return buildToken(email, REFRESH, refreshExpiration);
     }
 
-    public String extractUsername(String token) {
-        return extractClaim(token, Claims::getSubject);
+    public String readAccessSubject(String token) {
+        return readSubject(token, ACCESS);
     }
 
-    public boolean isTokenValid(String token, String userEmail) {
-        final String tokenEmail = extractUsername(token);
-        return tokenEmail.equals(userEmail) && !isTokenExpired(token);
+    public String readRefreshSubject(String token) {
+        return readSubject(token, REFRESH);
     }
 
-    private String buildToken(String email, long expiration) {
+    private String readSubject(String token, String expectedUse) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(signingKey)
+                    .require(TOKEN_USE, expectedUse)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+            if (claims.getExpiration() == null || claims.getSubject() == null || claims.getSubject().isBlank()) {
+                throw new BadCredentialsException("Invalid token");
+            }
+            return claims.getSubject();
+        } catch (JwtException | IllegalArgumentException ex) {
+            throw new BadCredentialsException("Invalid token", ex);
+        }
+    }
+
+    private String buildToken(String email, String use, long expiration) {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
                 .subject(email)
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSignInKey())
+                .claim(TOKEN_USE, use)
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + expiration))
+                .signWith(signingKey)
                 .compact();
-    }
-
-    private boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
-    }
-
-    private Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
-    }
-
-    private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        return claimsResolver.apply(extractAllClaims(token));
-    }
-
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSignInKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
-
-    private SecretKey getSignInKey() {
-        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 }

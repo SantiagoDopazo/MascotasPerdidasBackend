@@ -8,7 +8,7 @@ else
 MVNW := sh ./mvnw
 endif
 
-.PHONY: setup start test build help
+.PHONY: setup start seed test build help
 
 setup:
 ifeq ($(OS),Windows_NT)
@@ -20,6 +20,9 @@ endif
 start:
 	$(MVNW) spring-boot:run "-Dspring-boot.run.profiles=local"
 
+seed:
+	$(MVNW) spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.main-class=seeds.FeedSeeds"
+
 test:
 	$(MVNW) test
 
@@ -29,5 +32,6 @@ build:
 help:
 	@echo "make setup - Preparar la configuracion local sin sobrescribirla"
 	@echo "make start - Iniciar el backend con el perfil local"
+	@echo "make seed  - Cargar los ejemplos del feed en una base local limpia"
 	@echo "make test  - Verificar la conexion a PostgreSQL"
 	@echo "make build - Ejecutar tests y generar el JAR"
