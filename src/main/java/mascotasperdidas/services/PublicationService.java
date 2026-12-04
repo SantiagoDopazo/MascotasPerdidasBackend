@@ -11,6 +11,7 @@ import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
 import mascotasperdidas.api.dto.PublicacionResponse;
+import mascotasperdidas.api.dto.PublicationDetailResponse;
 import mascotasperdidas.publication.Location;
 import mascotasperdidas.publication.PetCharacteristics;
 import mascotasperdidas.publication.Photo;
@@ -70,8 +71,23 @@ public class PublicationService {
         List<Long> ids = result.getContent().stream().map(Publication::getId).toList();
         Map<Long, List<FotoResponse>> photos = ids.isEmpty() ? Map.of() : publications.findFeedPhotos(ids).stream()
                 .collect(Collectors.groupingBy(FeedPhoto::getPublicationId,
-                        Collectors.mapping(row -> new FotoResponse(row.getId(), row.getUrl()), Collectors.toList())));
+                        Collectors.mapping(PublicationService::toPhotoResponse, Collectors.toList())));
         return PageResponse.from(result.map(p -> toResponse(p, photos.getOrDefault(p.getId(), List.of()))));
+    }
+
+    @Transactional(readOnly = true)
+    public PublicationDetailResponse detail(long id) {
+        Publication publication = publications.findById(id).filter(Publication::isActive)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var photos = publications.findFeedPhotos(List.of(id)).stream().map(PublicationService::toPhotoResponse).toList();
+        var pet = publication.getCharacteristics();
+        var location = publication.getLocation();
+        return new PublicationDetailResponse(toResponse(publication, photos), pet.size(), pet.colors(),
+                pet.distinctiveMarks(), location.latitude(), location.longitude());
+    }
+
+    private static FotoResponse toPhotoResponse(FeedPhoto photo) {
+        return new FotoResponse(photo.getId(), photo.getUrl());
     }
 
     private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos) {
