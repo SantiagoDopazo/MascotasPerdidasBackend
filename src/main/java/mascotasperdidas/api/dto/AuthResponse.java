@@ -6,3 +6,4 @@ public record AuthResponse(String token, String tokenType, UsuarioResponse user,
         return new AuthResponse(token, "Bearer", user, refreshToken);
     }
 }
+

@@ -44,3 +44,4 @@ public class PublicationController {
         return publications.list(filter, page, size);
     }
 }
+

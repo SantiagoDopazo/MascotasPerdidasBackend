@@ -31,3 +31,4 @@ public record PublicacionRequest(
         photos = photos == null ? List.of() : photos;
     }
 }
+

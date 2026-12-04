@@ -83,3 +83,4 @@ public class PublicationService {
                 new AutorResponse(author.getId(), author.getName()), photos);
     }
 }
+

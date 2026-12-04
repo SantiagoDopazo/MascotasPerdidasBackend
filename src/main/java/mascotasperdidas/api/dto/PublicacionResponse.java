@@ -19,3 +19,4 @@ public record PublicacionResponse(
         AutorResponse author,
         List<FotoResponse> photos) {
 }
+
