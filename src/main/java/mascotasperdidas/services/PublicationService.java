@@ -52,6 +52,20 @@ public class PublicationService {
         return publications.save(publication).getId();
     }
 
+    @Transactional
+    public void close(long id, User author) {
+        Publication publication = publications.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!publication.getAuthor().getId().equals(author.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        try {
+            publication.close();
+        } catch (IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está activa", ex);
+        }
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size) {
         var from = request.dateFrom();

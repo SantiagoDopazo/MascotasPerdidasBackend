@@ -39,6 +39,12 @@ public class PublicationController {
         return new PublicationCreatedResponse(publications.create(principal.getUser(), request));
     }
 
+    @PostMapping("/{id}/close")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void close(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal) {
+        publications.close(id, principal.getUser());
+    }
+
     @GetMapping
     public PageResponse<PublicacionResponse> list(@ModelAttribute PublicacionFiltro filter,
             @RequestParam(defaultValue = "0") @Min(0) int page,
