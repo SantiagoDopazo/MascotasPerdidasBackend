@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import mascotasperdidas.dominio.Estado;
-import mascotasperdidas.dominio.TipoAnimal;
+import mascotasperdidas.publication.PublicationType;
+import mascotasperdidas.publication.Species;
 
 public record PublicacionResponse(
         Long id,
-        TipoAnimal tipoAnimal,
-        Estado estado,
+        Species tipoAnimal,
+        PublicationType estado,
         String titulo,
         String descripcion,
         String zona,

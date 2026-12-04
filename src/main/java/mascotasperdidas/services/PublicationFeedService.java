@@ -9,8 +9,6 @@ import mascotasperdidas.api.dto.FotoResponse;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionResponse;
-import mascotasperdidas.dominio.Estado;
-import mascotasperdidas.dominio.TipoAnimal;
 import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationFilter;
 import mascotasperdidas.publication.PublicationRepository;
@@ -43,8 +41,8 @@ public class PublicationFeedService {
         }
 
         var filter = new PublicationFilter(
-                request.tipoAnimal() == null ? null : request.tipoAnimal().toDomain(),
-                request.estado() == null ? null : request.estado().toDomain(),
+                request.tipoAnimal(),
+                request.estado(),
                 request.zona(),
                 from == null ? null : from.atStartOfDay(FEED_ZONE).toInstant(),
                 to == null ? null : to.plusDays(1).atStartOfDay(FEED_ZONE).toInstant());
@@ -59,8 +57,8 @@ public class PublicationFeedService {
 
     private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos) {
         var author = publication.getAuthor();
-        return new PublicacionResponse(publication.getId(), TipoAnimal.from(publication.getCharacteristics().species()),
-                Estado.from(publication.getType()), publication.getTitle(), publication.getDescription(),
+        return new PublicacionResponse(publication.getId(), publication.getCharacteristics().species(),
+                publication.getType(), publication.getTitle(), publication.getDescription(),
                 publication.getLocation().description(), publication.getOccurredAt().atZone(FEED_ZONE).toLocalDate(),
                 publication.getCreatedAt().atZone(FEED_ZONE).toLocalDateTime(),
                 new AutorResponse(author.getId(), author.getName()), photos);
