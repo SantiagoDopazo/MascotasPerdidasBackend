@@ -1,15 +1,35 @@
 package mascotasperdidas.publication;
 
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
-public interface PublicationRepository extends JpaRepository<Publication, Long> {
+public interface PublicationRepository extends JpaRepository<Publication, Long>, JpaSpecificationExecutor<Publication> {
     @Query("select p from Publication p where type(p.state) = :stateType order by p.createdAt desc, p.id desc")
     Page<Publication> findByStateType(Class<? extends PublicationState> stateType, Pageable pageable);
 
     default Page<Publication> findActive(Pageable pageable) {
         return findByStateType(ActivePublication.class, pageable);
+    }
+
+    @Override
+    @EntityGraph(attributePaths = "author")
+    Page<Publication> findAll(Specification<Publication> spec, Pageable pageable);
+
+    @Query(value = """
+            SELECT publicacion_id AS "publicationId", id, url FROM foto
+            WHERE publicacion_id IN (:ids) ORDER BY publicacion_id, position, id
+            """, nativeQuery = true)
+    List<FeedPhoto> findFeedPhotos(List<Long> ids);
+
+    interface FeedPhoto {
+        Long getPublicationId();
+        Long getId();
+        String getUrl();
     }
 }
