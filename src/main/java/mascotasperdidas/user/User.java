@@ -35,8 +35,12 @@ public class User {
 
     public User(String name, String email, String passwordHash) {
         this.name = name;
-        this.email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
+    }
+
+    public static String normalizeEmail(String email) {
+        return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
     public Long getId() {
