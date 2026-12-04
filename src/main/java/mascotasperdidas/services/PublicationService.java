@@ -40,14 +40,14 @@ public class PublicationService {
 
     @Transactional
     public Long create(User author, PublicacionRequest request) {
-        if (request.occurredOn().isAfter(LocalDate.now(PUBLICATION_ZONE))) {
+        if (request.date().isAfter(LocalDate.now(PUBLICATION_ZONE))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha no puede ser futura");
         }
         var pet = new PetCharacteristics(request.species(), request.size(), request.colors(), request.distinctiveMarks());
         var location = new Location(request.latitude(), request.longitude(), request.zone());
         var photos = request.photos().stream().map(Photo::new).toList();
         var publication = new Publication(author, request.type(), request.title(), request.description(),
-                pet, location, request.occurredOn().atStartOfDay(PUBLICATION_ZONE).toInstant(), photos);
+                pet, location, request.date().atStartOfDay(PUBLICATION_ZONE).toInstant(), photos);
         return publications.save(publication).getId();
     }
 

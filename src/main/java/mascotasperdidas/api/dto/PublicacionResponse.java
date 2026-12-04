@@ -14,7 +14,7 @@ public record PublicacionResponse(
         String title,
         String description,
         String zone,
-        LocalDate occurredOn,
+        LocalDate date,
         LocalDateTime createdAt,
         AutorResponse author,
         List<FotoResponse> photos) {

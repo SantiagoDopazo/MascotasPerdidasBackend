@@ -20,7 +20,7 @@ public record PublicacionRequest(
         @NotBlank @Size(max = 120) String title,
         @NotBlank @Size(max = 2000) String description,
         @NotBlank @Size(max = 100) String zone,
-        @NotNull LocalDate occurredOn,
+        @NotNull LocalDate date,
         @NotNull PetSize size,
         @NotBlank String colors,
         String distinctiveMarks,
