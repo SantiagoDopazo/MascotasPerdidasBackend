@@ -9,10 +9,14 @@ import org.springframework.data.jpa.domain.Specification;
 public final class PublicationSpecifications {
     private PublicationSpecifications() {
     }
-    public static Specification<Publication> activeWith(PublicationFilter filter) {
+    public static Specification<Publication> forFeed(PublicationFilter filter, Long authorId) {
         return (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
-            conditions.add(cb.equal(root.get("state").get("code"), "ACTIVE"));
+            if (authorId == null) {
+                conditions.add(cb.equal(root.get("state").get("code"), "ACTIVE"));
+            } else {
+                conditions.add(cb.equal(root.get("author").get("id"), authorId));
+            }
             if (filter.species() != null) {
                 conditions.add(cb.equal(root.get("characteristics").get("species"), filter.species()));
             }
@@ -33,3 +37,4 @@ public final class PublicationSpecifications {
         };
     }
 }
+

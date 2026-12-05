@@ -12,6 +12,7 @@ import mascotasperdidas.api.dto.PublicationDetailResponse;
 import mascotasperdidas.security.UserDetailsImpl;
 import mascotasperdidas.services.PublicationService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -47,9 +48,13 @@ public class PublicationController {
 
     @GetMapping
     public PageResponse<PublicacionResponse> list(@ModelAttribute PublicacionFiltro filter,
+            @RequestParam(defaultValue = "false") boolean mine, @AuthenticationPrincipal UserDetailsImpl principal,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return publications.list(filter, page, size);
+        if (mine && principal == null) {
+            throw new InsufficientAuthenticationException("Authentication required for personal publications");
+        }
+        return publications.list(filter, page, size, mine ? principal.getUser().getId() : null);
     }
 
     @GetMapping("/{id}")
