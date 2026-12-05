@@ -7,7 +7,7 @@ import jakarta.persistence.Embeddable;
 public record Location(
         @Column(nullable = false) double latitude,
         @Column(nullable = false) double longitude,
-        @Column(name = "zona", length = 150) String description) {
+        @Column(name = "zone", length = 150) String description) {
     public Location {
         if (!Double.isFinite(latitude) || latitude < -90 || latitude > 90) {
             throw new IllegalArgumentException("location.latitude.range");
@@ -18,3 +18,4 @@ public record Location(
         description = description == null ? "" : description.strip();
     }
 }
+

@@ -29,8 +29,8 @@ public interface PublicationRepository extends JpaRepository<Publication, Long>,
     Page<Publication> findAll(Specification<Publication> spec, Pageable pageable);
 
     @Query(value = """
-            SELECT publicacion_id AS "publicationId", id, url FROM foto
-            WHERE publicacion_id IN (:ids) ORDER BY publicacion_id, position, id
+            SELECT publication_id AS "publicationId", id, url FROM photos
+            WHERE publication_id IN (:ids) ORDER BY publication_id, position, id
             """, nativeQuery = true)
     List<FeedPhoto> findFeedPhotos(List<Long> ids);
 
