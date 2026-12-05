@@ -2,10 +2,12 @@ package mascotasperdidas.controllers.publicapi;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import mascotasperdidas.api.dto.CommentResponse;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationDetailResponse;
+import mascotasperdidas.services.CommentService;
 import mascotasperdidas.services.PublicationService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -19,7 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicPublicationsController {
     private final PublicationService publications;
 
-    public PublicPublicationsController(PublicationService publications) {
+    private final CommentService comments;
+
+    public PublicPublicationsController(PublicationService publications, CommentService comments) {
+        this.comments = comments;
         this.publications = publications;
     }
 
@@ -28,6 +33,13 @@ public class PublicPublicationsController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return publications.listPublic(filter, page, size);
+    }
+
+    @GetMapping("/{id}/comments")
+    public PageResponse<CommentResponse> listComments(@PathVariable long id,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return comments.listPublic(id, page, size);
     }
 
     @GetMapping("/{id}")
