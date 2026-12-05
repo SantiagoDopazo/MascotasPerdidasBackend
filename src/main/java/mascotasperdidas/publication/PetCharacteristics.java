@@ -9,7 +9,7 @@ import java.util.Objects;
 @Embeddable
 public record PetCharacteristics(
         @Enumerated(EnumType.STRING)
-        @Column(name = "tipo_animal", nullable = false, length = 20) Species species,
+        @Column(name = "species", nullable = false, length = 20) Species species,
         @Enumerated(EnumType.STRING)
         @Column(nullable = false, length = 20) PetSize size,
         @Column(nullable = false, columnDefinition = "text") String colors,
@@ -25,3 +25,4 @@ public record PetCharacteristics(
         distinctiveMarks = distinctiveMarks == null ? "" : distinctiveMarks.strip();
     }
 }
+

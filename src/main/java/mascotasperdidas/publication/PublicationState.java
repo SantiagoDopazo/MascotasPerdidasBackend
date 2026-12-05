@@ -5,9 +5,9 @@ import jakarta.persistence.Embeddable;
 import org.hibernate.annotations.DiscriminatorFormula;
 
 @Embeddable
-@DiscriminatorFormula("etapa")
+@DiscriminatorFormula("status")
 public abstract class PublicationState {
-    @Column(name = "etapa", nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 20)
     private String code;
 
     protected PublicationState(String code) {
@@ -22,3 +22,4 @@ public abstract class PublicationState {
 
     public abstract boolean isVisible();
 }
+
