@@ -27,7 +27,7 @@ CREATE TABLE publications (
     latitude          DOUBLE PRECISION NOT NULL,
     longitude         DOUBLE PRECISION NOT NULL,
     zone              VARCHAR(150),
-    occurred_at       TIMESTAMP WITH TIME ZONE NOT NULL,
+    date              TIMESTAMP WITH TIME ZONE NOT NULL,
     created_at        TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deactivated_at    TIMESTAMP WITH TIME ZONE
 );
@@ -56,7 +56,7 @@ CREATE INDEX idx_publications_species ON publications(species);
 CREATE INDEX idx_publications_type ON publications(type);
 CREATE INDEX idx_publications_status ON publications(status);
 CREATE INDEX idx_publications_zone ON publications(zone);
-CREATE INDEX idx_publications_occurred_at ON publications(occurred_at);
+CREATE INDEX idx_publications_date ON publications(date);
 CREATE INDEX idx_photos_publication ON photos(publication_id);
 CREATE INDEX idx_reports_publication ON reports(publication_id);
 

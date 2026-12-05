@@ -56,7 +56,7 @@ public class Publication {
     @Embedded
     private Location location;
 
-    @Column(name = "occurred_at", nullable = false)
+    @Column(name = "date", nullable = false)
     private Instant occurredAt;
 
     @Column(name = "title", nullable = false, length = 150)
