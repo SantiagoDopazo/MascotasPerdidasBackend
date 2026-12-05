@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import java.util.Locale;
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +27,7 @@ public class User {
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "rol", nullable = false, length = 20)
+    @Column(name = "role", nullable = false, length = 20)
     private UserRole role = UserRole.USER;
 
     protected User() {
@@ -35,8 +35,12 @@ public class User {
 
     public User(String name, String email, String passwordHash) {
         this.name = name;
-        this.email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
+    }
+
+    public static String normalizeEmail(String email) {
+        return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
     public Long getId() {
@@ -59,3 +63,4 @@ public class User {
         return role;
     }
 }
+

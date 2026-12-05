@@ -25,28 +25,28 @@ import java.util.Optional;
 import mascotasperdidas.user.User;
 
 @Entity
-@Table(name = "publicacion")
+@Table(name = "publications")
 public class Publication {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false, updatable = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User author;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "situacion", nullable = false, length = 20, updatable = false)
+    @Column(name = "type", nullable = false, length = 20, updatable = false)
     private PublicationType type;
 
-    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @Transient
     private Clock clock = Clock.systemUTC();
 
     @ElementCollection
-    @CollectionTable(name = "foto", joinColumns = @JoinColumn(name = "publicacion_id", nullable = false))
+    @CollectionTable(name = "photos", joinColumns = @JoinColumn(name = "publication_id", nullable = false))
     @OrderColumn(name = "position")
     private List<Photo> photos = new ArrayList<>();
 
@@ -56,13 +56,13 @@ public class Publication {
     @Embedded
     private Location location;
 
-    @Column(name = "fecha", nullable = false)
+    @Column(name = "date", nullable = false)
     private Instant occurredAt;
 
-    @Column(name = "titulo", nullable = false, length = 150)
+    @Column(name = "title", nullable = false, length = 150)
     private String title;
 
-    @Column(name = "descripcion", nullable = false, columnDefinition = "text")
+    @Column(name = "description", nullable = false, columnDefinition = "text")
     private String description;
 
     @Embedded
@@ -166,3 +166,4 @@ public class Publication {
     public Optional<Instant> getDeactivatedAt() { return Optional.ofNullable(deactivatedAt); }
     public List<Photo> getPhotos() { return List.copyOf(photos); }
 }
+

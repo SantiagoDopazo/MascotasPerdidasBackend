@@ -1,43 +1,44 @@
 package mascotasperdidas.publication;
+
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
-/// Arma la consulta del feed a partir de los filtros elegidos.
-/// Siempre trae solo publicaciones ACTIVE; el resto de los filtros son opcionales.
+
 public final class PublicationSpecifications {
     private PublicationSpecifications() {
     }
-    public static Specification<Publication> activeWith(PublicationFilter filter) {
-        PublicationFilter f = filter == null ? PublicationFilter.empty() : filter;
+
+    public static Specification<Publication> active() {
+        return (root, query, cb) -> cb.equal(root.get("state").get("code"), "ACTIVE");
+    }
+
+    public static Specification<Publication> byAuthor(long authorId) {
+        return (root, query, cb) -> cb.equal(root.get("author").get("id"), authorId);
+    }
+
+    public static Specification<Publication> matching(PublicationFilter filter) {
         return (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
-            // Siempre: solo publicaciones activas (columna etapa)
-            conditions.add(cb.equal(root.get("state").get("code"), "ACTIVE"));
-            // Tipo de animal (DOG / CAT)
-            if (f.species() != null) {
-                conditions.add(cb.equal(root.get("characteristics").get("species"), f.species()));
+            if (filter.species() != null) {
+                conditions.add(cb.equal(root.get("characteristics").get("species"), filter.species()));
             }
-            // Situacion de la mascota (LOST / FOUND)
-            if (f.type() != null) {
-                conditions.add(cb.equal(root.get("type"), f.type()));
+            if (filter.type() != null) {
+                conditions.add(cb.equal(root.get("type"), filter.type()));
             }
-            // Zona: busca el texto en cualquier parte, sin distinguir mayusculas
-            if (f.zone() != null) {
-                String pattern = "%" + f.zone().toLowerCase(Locale.ROOT) + "%";
-                conditions.add(cb.like(cb.lower(root.get("location").get("description")), pattern));
+            if (filter.zone() != null) {
+                String literal = filter.zone().toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_");
+                conditions.add(cb.like(cb.lower(root.get("location").get("description")), "%" + literal + "%", '!'));
             }
-            // Rango de fechas (cuando se perdio / encontro)
-            if (f.from() != null) {
-                conditions.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), f.from()));
+            if (filter.from() != null) {
+                conditions.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), filter.from()));
             }
-            if (f.to() != null) {
-                conditions.add(cb.lessThanOrEqualTo(root.get("occurredAt"), f.to()));
+            if (filter.until() != null) {
+                conditions.add(cb.lessThan(root.get("occurredAt"), filter.until()));
             }
             return cb.and(conditions.toArray(new Predicate[0]));
         };
     }
 }
-
 
