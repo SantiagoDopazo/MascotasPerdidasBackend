@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/publicaciones/**").permitAll()
 
                         .requestMatchers("/api/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/me/publicaciones").authenticated()
 
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
 
@@ -76,3 +77,4 @@ public class SecurityConfig {
         return source;
     }
 }
+

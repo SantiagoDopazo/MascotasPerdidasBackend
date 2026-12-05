@@ -9,14 +9,18 @@ import org.springframework.data.jpa.domain.Specification;
 public final class PublicationSpecifications {
     private PublicationSpecifications() {
     }
-    public static Specification<Publication> forFeed(PublicationFilter filter, Long authorId) {
+
+    public static Specification<Publication> active() {
+        return (root, query, cb) -> cb.equal(root.get("state").get("code"), "ACTIVE");
+    }
+
+    public static Specification<Publication> byAuthor(long authorId) {
+        return (root, query, cb) -> cb.equal(root.get("author").get("id"), authorId);
+    }
+
+    public static Specification<Publication> matching(PublicationFilter filter) {
         return (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
-            if (authorId == null) {
-                conditions.add(cb.equal(root.get("state").get("code"), "ACTIVE"));
-            } else {
-                conditions.add(cb.equal(root.get("author").get("id"), authorId));
-            }
             if (filter.species() != null) {
                 conditions.add(cb.equal(root.get("characteristics").get("species"), filter.species()));
             }
