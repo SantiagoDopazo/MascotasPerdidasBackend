@@ -1,21 +1,18 @@
 package mascotasperdidas.controllers.publicapi;
 
 import java.util.List;
-import mascotasperdidas.publication.Zone;
-import mascotasperdidas.publication.ZoneRepository;
+import mascotasperdidas.api.dto.ZoneResponse;
+import mascotasperdidas.services.ZoneService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class PublicZonesController {
-    private final ZoneRepository zones;
+    private final ZoneService zones;
 
-    public PublicZonesController(ZoneRepository zones) {
-        this.zones = zones;
-    }
+    public PublicZonesController(ZoneService zones) { this.zones = zones; }
 
     @GetMapping("/api/public/zones")
-    public List<Zone> list() {
-        return zones.findAllByOrderByNameAscJurisdictionAsc();
-    }
+    public List<ZoneResponse> list() { return zones.list(); }
 }
+
