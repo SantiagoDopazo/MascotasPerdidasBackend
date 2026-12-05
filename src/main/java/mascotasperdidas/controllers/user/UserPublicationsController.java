@@ -3,12 +3,15 @@ package mascotasperdidas.controllers.user;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import mascotasperdidas.api.dto.CommentRequest;
+import mascotasperdidas.api.dto.CommentResponse;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
 import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationCreatedResponse;
 import mascotasperdidas.security.UserDetailsImpl;
+import mascotasperdidas.services.CommentService;
 import mascotasperdidas.services.PublicationService;
 import mascotasperdidas.services.PublicationImages;
 import java.util.List;
@@ -34,7 +37,10 @@ public class UserPublicationsController {
 
     private final PublicationImages images;
 
-    public UserPublicationsController(PublicationService publications, PublicationImages images) {
+    private final CommentService comments;
+
+    public UserPublicationsController(PublicationService publications, PublicationImages images, CommentService comments) {
+        this.comments = comments;
         this.images = images;
         this.publications = publications;
     }
@@ -52,6 +58,13 @@ public class UserPublicationsController {
             @Valid @RequestPart("publication") PublicacionRequest request,
             @RequestPart("photos") List<MultipartFile> photos) {
         return new PublicationCreatedResponse(images.create(principal.getUser(), request, photos));
+    }
+
+    @PostMapping("/{id}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentResponse createComment(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
+            @Valid @RequestBody CommentRequest request) {
+        return comments.create(id, principal.getUser(), request.text());
     }
 
     @PostMapping("/{id}/close")
