@@ -15,6 +15,8 @@ public record PublicacionResponse(
         String title,
         String description,
         String zone,
+        double latitude,
+        double longitude,
         LocalDate date,
         LocalDateTime createdAt,
         AutorResponse author,
