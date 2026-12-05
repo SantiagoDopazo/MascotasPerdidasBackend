@@ -10,6 +10,11 @@ import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationCreatedResponse;
 import mascotasperdidas.security.UserDetailsImpl;
 import mascotasperdidas.services.PublicationService;
+import mascotasperdidas.services.PublicationImages;
+import java.util.List;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,15 +32,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserPublicationsController {
     private final PublicationService publications;
 
-    public UserPublicationsController(PublicationService publications) {
+    private final PublicationImages images;
+
+    public UserPublicationsController(PublicationService publications, PublicationImages images) {
+        this.images = images;
         this.publications = publications;
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public PublicationCreatedResponse create(@AuthenticationPrincipal UserDetailsImpl principal,
             @Valid @RequestBody PublicacionRequest request) {
         return new PublicationCreatedResponse(publications.create(principal.getUser(), request));
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public PublicationCreatedResponse upload(@AuthenticationPrincipal UserDetailsImpl principal,
+            @Valid @RequestPart("publication") PublicacionRequest request,
+            @RequestPart("photos") List<MultipartFile> photos) {
+        return new PublicationCreatedResponse(images.create(principal.getUser(), request, photos));
     }
 
     @PostMapping("/{id}/close")
