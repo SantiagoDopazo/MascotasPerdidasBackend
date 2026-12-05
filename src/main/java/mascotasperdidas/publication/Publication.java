@@ -1,5 +1,6 @@
 package mascotasperdidas.publication;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -13,6 +14,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -49,6 +52,10 @@ public class Publication {
     @CollectionTable(name = "photos", joinColumns = @JoinColumn(name = "publication_id", nullable = false))
     @OrderColumn(name = "position")
     private List<Photo> photos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "publication", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OrderBy("createdAt ASC, id ASC")
+    private List<Comment> comments = new ArrayList<>();
 
     @Embedded
     private PetCharacteristics characteristics;
@@ -112,6 +119,15 @@ public class Publication {
         this.occurredAt = occurredAt;
     }
 
+    public Comment addComment(User author, String text) {
+        if (!isActive()) {
+            throw new IllegalStateException("publication.inactive.comment");
+        }
+        Comment comment = new Comment(this, author, text, clock.instant());
+        comments.add(comment);
+        return comment;
+    }
+
     public void addPhoto(Photo photo) {
         state.validateEditing();
         Objects.requireNonNull(photo, "publication.photo.required");
@@ -164,6 +180,7 @@ public class Publication {
     public Instant getCreatedAt() { return createdAt; }
     public PublicationState getState() { return state; }
     public Optional<Instant> getDeactivatedAt() { return Optional.ofNullable(deactivatedAt); }
+    public List<Comment> getComments() { return List.copyOf(comments); }
     public List<Photo> getPhotos() { return List.copyOf(photos); }
 }
 
