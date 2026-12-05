@@ -28,7 +28,7 @@ public interface PublicationRepository extends JpaRepository<Publication, Long>,
     }
 
     @Override
-    @EntityGraph(attributePaths = "author")
+    @EntityGraph(attributePaths = {"author", "location.zone"})
     Page<Publication> findAll(Specification<Publication> spec, Pageable pageable);
 
     @Query(value = """

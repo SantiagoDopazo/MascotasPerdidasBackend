@@ -3,7 +3,6 @@ package mascotasperdidas.publication;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
 
 public final class PublicationSpecifications {
@@ -27,9 +26,8 @@ public final class PublicationSpecifications {
             if (filter.type() != null) {
                 conditions.add(cb.equal(root.get("type"), filter.type()));
             }
-            if (filter.zone() != null) {
-                String literal = filter.zone().toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_");
-                conditions.add(cb.like(cb.lower(root.get("location").get("description")), "%" + literal + "%", '!'));
+            if (filter.zoneId() != null) {
+                conditions.add(cb.equal(root.get("location").get("zone").get("id"), filter.zoneId()));
             }
             if (filter.from() != null) {
                 conditions.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), filter.from()));
