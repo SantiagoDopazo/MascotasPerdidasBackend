@@ -1,4 +1,4 @@
-package mascotasperdidas.controllers;
+package mascotasperdidas.controllers.user;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -8,7 +8,6 @@ import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
 import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationCreatedResponse;
-import mascotasperdidas.api.dto.PublicationDetailResponse;
 import mascotasperdidas.security.UserDetailsImpl;
 import mascotasperdidas.services.PublicationService;
 import org.springframework.http.HttpStatus;
@@ -24,11 +23,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/publicaciones")
-public class PublicationController {
+@RequestMapping("/api/user/publications")
+public class UserPublicationsController {
     private final PublicationService publications;
 
-    public PublicationController(PublicationService publications) {
+    public UserPublicationsController(PublicationService publications) {
         this.publications = publications;
     }
 
@@ -46,15 +45,11 @@ public class PublicationController {
     }
 
     @GetMapping
-    public PageResponse<PublicacionResponse> list(@ModelAttribute PublicacionFiltro filter,
+    public PageResponse<PublicacionResponse> list(@AuthenticationPrincipal UserDetailsImpl principal,
+            @ModelAttribute PublicacionFiltro filter,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return publications.list(filter, page, size);
-    }
-
-    @GetMapping("/{id}")
-    public PublicationDetailResponse detail(@PathVariable long id) {
-        return publications.detail(id);
+        return publications.listByAuthor(principal.getUser().getId(), filter, page, size);
     }
 }
 

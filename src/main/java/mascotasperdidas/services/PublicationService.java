@@ -24,6 +24,7 @@ import mascotasperdidas.user.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +68,17 @@ public class PublicationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size) {
+    public PageResponse<PublicacionResponse> listPublic(PublicacionFiltro request, int page, int size) {
+        return list(request, page, size, PublicationSpecifications.active(), false);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PublicacionResponse> listByAuthor(long authorId, PublicacionFiltro request, int page, int size) {
+        return list(request, page, size, PublicationSpecifications.byAuthor(authorId), true);
+    }
+
+    private PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size,
+            Specification<Publication> visibility, boolean includeStatus) {
         var from = request.dateFrom();
         var to = request.dateTo();
         if (from != null && to != null && from.isAfter(to)) {
@@ -80,13 +91,14 @@ public class PublicationService {
                 request.zone(),
                 from == null ? null : from.atStartOfDay(PUBLICATION_ZONE).toInstant(),
                 to == null ? null : to.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant());
-        Page<Publication> result = publications.findAll(PublicationSpecifications.activeWith(filter),
+        Page<Publication> result = publications.findAll(visibility.and(PublicationSpecifications.matching(filter)),
                 PageRequest.of(page, size, FEED_ORDER));
         List<Long> ids = result.getContent().stream().map(Publication::getId).toList();
         Map<Long, List<FotoResponse>> photos = ids.isEmpty() ? Map.of() : publications.findFeedPhotos(ids).stream()
                 .collect(Collectors.groupingBy(FeedPhoto::getPublicationId,
                         Collectors.mapping(PublicationService::toPhotoResponse, Collectors.toList())));
-        return PageResponse.from(result.map(p -> toResponse(p, photos.getOrDefault(p.getId(), List.of()))));
+        return PageResponse.from(result.map(p -> toResponse(p, photos.getOrDefault(p.getId(), List.of()),
+                includeStatus ? p.getState().getCode() : null)));
     }
 
     @Transactional(readOnly = true)
@@ -96,7 +108,7 @@ public class PublicationService {
         var photos = publications.findFeedPhotos(List.of(id)).stream().map(PublicationService::toPhotoResponse).toList();
         var pet = publication.getCharacteristics();
         var location = publication.getLocation();
-        return new PublicationDetailResponse(toResponse(publication, photos), pet.size(), pet.colors(),
+        return new PublicationDetailResponse(toResponse(publication, photos, null), pet.size(), pet.colors(),
                 pet.distinctiveMarks(), location.latitude(), location.longitude());
     }
 
@@ -104,13 +116,13 @@ public class PublicationService {
         return new FotoResponse(photo.getId(), photo.getUrl());
     }
 
-    private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos) {
+    private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos, String status) {
         var author = publication.getAuthor();
         return new PublicacionResponse(publication.getId(), publication.getCharacteristics().species(),
                 publication.getType(), publication.getTitle(), publication.getDescription(),
                 publication.getLocation().description(), publication.getOccurredAt().atZone(PUBLICATION_ZONE).toLocalDate(),
                 publication.getCreatedAt().atZone(PUBLICATION_ZONE).toLocalDateTime(),
-                new AutorResponse(author.getId(), author.getName()), photos);
+                new AutorResponse(author.getId(), author.getName()), photos, status);
     }
 }
 

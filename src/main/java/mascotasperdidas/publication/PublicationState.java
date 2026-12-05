@@ -14,6 +14,10 @@ public abstract class PublicationState {
         this.code = code;
     }
 
+    public String getCode() {
+        return code;
+    }
+
     public abstract void validateEditing();
 
     public abstract PublicationState close();

@@ -44,12 +44,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/health", "/actuator/**", "/error").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/publicaciones/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
+                        .requestMatchers("/api/user/**").authenticated()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         .requestMatchers("/api/usuarios/me").authenticated()
-
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
-
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
@@ -76,3 +76,4 @@ public class SecurityConfig {
         return source;
     }
 }
+
