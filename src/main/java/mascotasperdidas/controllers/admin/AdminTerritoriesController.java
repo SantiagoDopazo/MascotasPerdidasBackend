@@ -2,6 +2,7 @@ package mascotasperdidas.controllers.admin;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import mascotasperdidas.api.dto.TerritoryBranch;
 import mascotasperdidas.api.dto.TerritoryRequest;
 import mascotasperdidas.api.dto.TerritoryResponse;
 import mascotasperdidas.services.TerritoryService;
@@ -17,6 +18,11 @@ public class AdminTerritoriesController {
 
     @GetMapping
     public List<TerritoryResponse> list() { return service.list(); }
+
+    @GetMapping("/branch")
+    public TerritoryBranch branch(@RequestParam(required = false) String parentId) {
+        return service.branch(parentId);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

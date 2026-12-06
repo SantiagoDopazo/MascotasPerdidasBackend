@@ -30,6 +30,29 @@ public class TerritoryService {
         return result;
     }
 
+    @Transactional(readOnly = true)
+    public TerritoryBranch branch(String parentId) {
+        if (parentId == null) {
+            return new TerritoryBranch(List.of(), territories.findByParentIsNull().stream()
+                    .map(TerritoryResponse::from).toList());
+        }
+        Territory parent = territories.findById(parentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var path = new java.util.ArrayDeque<TerritoryResponse>();
+        for (Territory current = parent; current != null; current = current.getParent()) {
+            path.addFirst(TerritoryResponse.from(current));
+        }
+        List<TerritoryResponse> children = new ArrayList<>();
+        if (parent.getKind() != TerritoryKind.MUNICIPALITY) {
+            territories.findByParent_Id(parentId).forEach(item -> children.add(TerritoryResponse.from(item)));
+        }
+        if (TerritoryKind.LOCALITY.accepts(parent.getKind())) {
+            zones.findByTerritory_Id(parentId).forEach(zone -> children.add(
+                    new TerritoryResponse(zone.getId(), TerritoryKind.LOCALITY, zone.getName(), parentId, null)));
+        }
+        return new TerritoryBranch(List.copyOf(path), children);
+    }
+
     public TerritoryResponse save(String id, TerritoryRequest request) {
         Territory parent = request.parentId() == null ? null : territories.findById(request.parentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí un lugar existente"));
