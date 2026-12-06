@@ -14,6 +14,7 @@ public record PublicacionResponse(
         PublicationType type,
         String title,
         String description,
+        String zoneId,
         String zone,
         double latitude,
         double longitude,

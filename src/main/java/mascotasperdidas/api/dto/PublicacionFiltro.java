@@ -10,7 +10,7 @@ import mascotasperdidas.publication.Species;
 public record PublicacionFiltro(
         Species species,
         PublicationType type,
-        String zone,
+        String zoneId,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 }
