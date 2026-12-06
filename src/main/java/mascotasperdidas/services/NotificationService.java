@@ -1,7 +1,7 @@
 package mascotasperdidas.services;
 
 import mascotasperdidas.publication.Comment;
-import mascotasperdidas.user.Notification;
+import mascotasperdidas.user.CommentNotification;
 import mascotasperdidas.user.NotificationRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +17,7 @@ public class NotificationService {
         if (comment.getPublication().getAuthor().getId().equals(comment.getAuthor().getId())) {
             return;
         }
-        notifications.save(Notification.forComment(comment));
+        notifications.save(new CommentNotification(comment));
     }
 }
 
