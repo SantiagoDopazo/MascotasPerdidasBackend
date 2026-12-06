@@ -19,9 +19,13 @@ public class CommentService {
     private final PublicationRepository publications;
     private final CommentRepository comments;
 
-    public CommentService(PublicationRepository publications, CommentRepository comments) {
+    private final NotificationService notifications;
+
+    public CommentService(PublicationRepository publications, CommentRepository comments,
+            NotificationService notifications) {
         this.publications = publications;
         this.comments = comments;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -34,7 +38,9 @@ public class CommentService {
         } catch (IllegalStateException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está activa", ex);
         }
-        return CommentResponse.from(comments.save(comment));
+        Comment saved = comments.save(comment);
+        notifications.notifyPublicationAuthor(saved);
+        return CommentResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
