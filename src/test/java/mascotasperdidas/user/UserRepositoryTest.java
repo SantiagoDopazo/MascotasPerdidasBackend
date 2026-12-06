@@ -28,14 +28,14 @@ class UserRepositoryTest {
     @Test
     void savesAndReloadsUserFromPostgres() {
         String email = newEmail();
-        User saved = users.saveAndFlush(new User("Santiago", email, PASSWORD_HASH));
+        User saved = users.saveAndFlush(new User(UUID.randomUUID().toString(), email, PASSWORD_HASH));
         Long id = saved.getId();
         assertThat(id).isNotNull();
 
         // Vaciar el contexto para verificar la lectura real, no el objeto en memoria.
         entityManager.clear();
         User loaded = users.findById(id).orElseThrow();
-        assertThat(loaded.getName()).isEqualTo("Santiago");
+        assertThat(loaded.getName()).isEqualTo(saved.getName());
         assertThat(loaded.getEmail()).isEqualTo(email);
         assertThat(loaded.getPasswordHash()).isEqualTo(PASSWORD_HASH);
     }
@@ -43,7 +43,7 @@ class UserRepositoryTest {
     @Test
     void normalizesAndFindsEmail() {
         String email = newEmail();
-        users.saveAndFlush(new User("Santiago", " " + email.toUpperCase(java.util.Locale.ROOT) + " ", PASSWORD_HASH));
+        users.saveAndFlush(new User(UUID.randomUUID().toString(), " " + email.toUpperCase(java.util.Locale.ROOT) + " ", PASSWORD_HASH));
         entityManager.clear();
 
         assertThat(users.findByEmail(email)).isPresent();
@@ -53,16 +53,16 @@ class UserRepositoryTest {
     @Test
     void rejectsDuplicateEmailIgnoringCase() {
         String email = newEmail();
-        users.saveAndFlush(new User("Santiago", email, PASSWORD_HASH));
+        users.saveAndFlush(new User(UUID.randomUUID().toString(), email, PASSWORD_HASH));
 
         assertThatThrownBy(() -> users.saveAndFlush(
-                new User("Another user", email.toUpperCase(java.util.Locale.ROOT), PASSWORD_HASH)))
+                new User(UUID.randomUUID().toString(), email.toUpperCase(java.util.Locale.ROOT), PASSWORD_HASH)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void rejectsMissingPasswordHash() {
-        assertThatThrownBy(() -> users.saveAndFlush(new User("Santiago", newEmail(), null)))
+        assertThatThrownBy(() -> users.saveAndFlush(new User(UUID.randomUUID().toString(), newEmail(), null)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

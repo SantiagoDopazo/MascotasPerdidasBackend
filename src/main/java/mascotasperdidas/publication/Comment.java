@@ -16,6 +16,8 @@ import mascotasperdidas.user.User;
 @Entity
 @Table(name = "comments")
 public class Comment {
+    public static final int MAX_TEXT_LENGTH = 500;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,6 +44,9 @@ public class Comment {
         this.author = Objects.requireNonNull(author, "comment.author.required");
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("comment.text.required");
+        }
+        if (text.codePointCount(0, text.length()) > MAX_TEXT_LENGTH) {
+            throw new IllegalArgumentException("comment.text.tooLong");
         }
         this.text = text.strip();
         this.createdAt = createdAt;

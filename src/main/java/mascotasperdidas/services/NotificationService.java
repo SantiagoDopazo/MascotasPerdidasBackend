@@ -3,7 +3,15 @@ package mascotasperdidas.services;
 import mascotasperdidas.publication.Comment;
 import mascotasperdidas.user.CommentNotification;
 import mascotasperdidas.user.NotificationRepository;
+import mascotasperdidas.api.dto.NotificationItem;
+import mascotasperdidas.api.dto.PageResponse;
+import mascotasperdidas.user.Notification;
+import mascotasperdidas.user.ReadStatus;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class NotificationService {
@@ -18,6 +26,25 @@ public class NotificationService {
             return;
         }
         notifications.save(new CommentNotification(comment));
+    }
+
+    public PageResponse<NotificationItem> list(long recipientId, int page, int size) {
+        return PageResponse.from(notifications.inbox(recipientId, PageRequest.of(page, size)));
+    }
+
+    public long unreadCount(long recipientId) {
+        return notifications.countByRecipientIdAndReadStatus(recipientId, ReadStatus.UNREAD);
+    }
+
+    @Transactional
+    public void setStatus(long recipientId, long id, ReadStatus status) {
+        Notification notification = notifications.findByIdAndRecipientId(id, recipientId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (status == ReadStatus.READ) {
+            notification.markAsRead();
+        } else {
+            notification.markAsUnread();
+        }
     }
 }
 
