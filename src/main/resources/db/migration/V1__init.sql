@@ -47,7 +47,9 @@ CREATE TABLE reports (
     details        TEXT,
     status         VARCHAR(20) NOT NULL DEFAULT 'PENDING'
                    CHECK (status IN ('PENDING', 'REVIEWED', 'DISMISSED')),
-    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at    TIMESTAMP WITH TIME ZONE,
+    resolved_by    BIGINT REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Indexes for listing filters
