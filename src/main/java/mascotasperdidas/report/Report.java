@@ -23,10 +23,10 @@ public class Report {
     private User user;
 
     @Column(nullable = false, length = 100)
-    private String reason; // motivo
+    private String reason;
 
     @Column(columnDefinition = "text")
-    private String details; // aclaracion opcional
+    private String details;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -34,6 +34,13 @@ public class Report {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(name = "resolved_at")
+    private Instant resolvedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resolved_by")
+    private User resolvedBy;
 
     public Report() {}
 
@@ -44,6 +51,12 @@ public class Report {
         this.details = details;
     }
 
+    public void resolve(ReportStatus newStatus, User admin) {
+        this.status = newStatus;
+        this.resolvedBy = admin;
+        this.resolvedAt = Instant.now();
+    }
+
     public Long getId() { return id; }
     public Publication getPublication() { return publication; }
     public User getUser() { return user; }
@@ -51,4 +64,6 @@ public class Report {
     public String getDetails() { return details; }
     public ReportStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getResolvedAt() { return resolvedAt; }
+    public User getResolvedBy() { return resolvedBy; }
 }
