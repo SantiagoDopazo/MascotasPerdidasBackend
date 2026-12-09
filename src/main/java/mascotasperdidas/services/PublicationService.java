@@ -58,7 +58,7 @@ public class PublicationService {
                 new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí una zona del catálogo"));
         var location = new Location(request.latitude(), request.longitude(), zone);
         var photos = photoReferences.stream().map(Photo::new).toList();
-        var publication = new Publication(author, request.type(), request.title(), request.description(),
+        var publication = new Publication(author, request.type(), request.title(), request.description(), request.contact(),
                 pet, location, request.date().atStartOfDay(PUBLICATION_ZONE).toInstant(), photos);
         return publications.save(publication).getId();
     }
@@ -118,7 +118,7 @@ public class PublicationService {
         var photos = publications.findFeedPhotos(List.of(id)).stream().map(PublicationService::toPhotoResponse).toList();
         var pet = publication.getCharacteristics();
         return new PublicationDetailResponse(toResponse(publication, photos, null), pet.size(), pet.colors(),
-                pet.distinctiveMarks());
+                pet.distinctiveMarks(), publication.getContact());
     }
 
     private static FotoResponse toPhotoResponse(FeedPhoto photo) {

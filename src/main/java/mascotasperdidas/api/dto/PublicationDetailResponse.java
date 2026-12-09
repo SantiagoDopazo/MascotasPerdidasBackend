@@ -7,6 +7,7 @@ public record PublicationDetailResponse(
         @JsonUnwrapped PublicacionResponse summary,
         PetSize size,
         String colors,
-        String distinctiveMarks) {
+        String distinctiveMarks,
+        String contact) {
 }
 
