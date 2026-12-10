@@ -10,6 +10,7 @@ import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
 import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationCreatedResponse;
+import mascotasperdidas.api.dto.PublicationDetailResponse;
 import mascotasperdidas.security.UserDetailsImpl;
 import mascotasperdidas.services.CommentService;
 import mascotasperdidas.services.PublicationService;
@@ -71,6 +72,11 @@ public class UserPublicationsController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void close(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal) {
         publications.close(id, principal.getUser());
+    }
+
+    @GetMapping("/{id}")
+    public PublicationDetailResponse detail(@PathVariable long id) {
+        return publications.detail(id, true);
     }
 
     @GetMapping
