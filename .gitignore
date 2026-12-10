@@ -1,6 +1,9 @@
 target/
 .m2/
 .idea/
+.bloop/
+.metals/
+/.vscode/settings.json
 *.iml
 .classpath
 .project
