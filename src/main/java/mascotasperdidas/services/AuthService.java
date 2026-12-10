@@ -1,7 +1,9 @@
 package mascotasperdidas.services; // Si tu carpeta se llama "service", cambialo acá
 
 import mascotasperdidas.api.dto.*;
+import mascotasperdidas.dominio.Rol;
 import mascotasperdidas.user.User;
+import mascotasperdidas.user.UserRole;
 import mascotasperdidas.user.UserRepository;
 import mascotasperdidas.security.JwtService;
 import mascotasperdidas.security.UserDetailsImpl;
@@ -49,10 +51,22 @@ public class AuthService {
     }
 
     public UsuarioResponse register(RegisterRequest request) {
+        return createAccount(request, UserRole.USER);
+    }
+
+    public UsuarioResponse createAdministrator(RegisterRequest request) {
+        return createAccount(request, UserRole.ADMIN);
+    }
+
+    private UsuarioResponse createAccount(RegisterRequest request, UserRole role) {
+        if (request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña supera los 72 bytes.");
+        }
         User newUser = new User(
                 request.username(),
                 request.email(),
-                passwordEncoder.encode(request.password())
+                passwordEncoder.encode(request.password()),
+                role
         );
 
         try {
@@ -64,14 +78,7 @@ public class AuthService {
             throw ex;
         }
 
-         mascotasperdidas.dominio.Rol rolDominio;
-        if (newUser.getRole().name().equals("USER")) {
-            rolDominio = mascotasperdidas.dominio.Rol.USUARIO;
-        } else {
-            rolDominio = mascotasperdidas.dominio.Rol.ADMIN;
-        }
-
-        return new UsuarioResponse(newUser.getId(), newUser.getName(), newUser.getEmail(), rolDominio);
+        return userResponse(newUser);
     }
 
     public AuthResponse refreshToken(String refreshToken) {
@@ -82,20 +89,14 @@ public class AuthService {
     }
 
     private AuthResponse buildAuthResponse(User user, String accessToken, String refreshToken) {
-        mascotasperdidas.dominio.Rol rolDominio;
-        if (user.getRole().name().equals("USER")) {
-            rolDominio = mascotasperdidas.dominio.Rol.USUARIO;
-        } else {
-            rolDominio = mascotasperdidas.dominio.Rol.ADMIN;
-        }
+        return AuthResponse.bearer(accessToken, userResponse(user), refreshToken);
+    }
 
-        UsuarioResponse userResponse = new UsuarioResponse(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                rolDominio
-        );
-
-        return AuthResponse.bearer(accessToken, userResponse, refreshToken);
+    private UsuarioResponse userResponse(User user) {
+        Rol role = switch (user.getRole()) {
+            case USER -> Rol.USUARIO;
+            case ADMIN -> Rol.ADMIN;
+        };
+        return new UsuarioResponse(user.getId(), user.getName(), user.getEmail(), role);
     }
 }
