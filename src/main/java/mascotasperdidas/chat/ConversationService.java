@@ -52,9 +52,12 @@ public class ConversationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<MessageResponse> history(long id, long userId, Pageable pageable) {
-        forParticipant(id, userId);
-        return PageResponse.from(messages.findByConversationIdOrderByIdDesc(id, pageable).map(MessageResponse::from));
+    public ConversationHistoryResponse history(long id, long userId, Pageable pageable) {
+        Conversation conversation = forParticipant(id, userId);
+        Publication publication = conversation.getPublication();
+        var page = messages.findByConversationIdOrderByIdDesc(id, pageable).map(MessageResponse::from);
+        return new ConversationHistoryResponse(publication.getId(), publication.getTitle(), publication.isActive(),
+                conversation.otherParticipant(userId).getName(), PageResponse.from(page));
     }
 
     private MessageResponse saveMessage(Conversation conversation, User sender, String body) {

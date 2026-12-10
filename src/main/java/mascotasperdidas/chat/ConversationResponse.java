@@ -10,8 +10,7 @@ public record ConversationResponse(long id, long publicationId, String publicati
     static ConversationResponse from(Message latest, long userId) {
         Conversation conversation = latest.getConversation();
         Publication publication = conversation.getPublication();
-        User other = conversation.getInitiator().getId() == userId
-                ? publication.getAuthor() : conversation.getInitiator();
+        User other = conversation.otherParticipant(userId);
         return new ConversationResponse(conversation.getId(), publication.getId(), publication.getTitle(),
                 new AutorResponse(other.getId(), other.getName()), conversation.getCreatedAt(), MessageResponse.from(latest));
     }
