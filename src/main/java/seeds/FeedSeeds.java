@@ -1,44 +1,38 @@
 package seeds;
 
-import java.time.Instant;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
 import java.util.List;
-import mascotasperdidas.publication.Location;
-import mascotasperdidas.publication.ZoneRepository;
-import mascotasperdidas.publication.PetCharacteristics;
-import mascotasperdidas.publication.PetSize;
-import mascotasperdidas.publication.Photo;
-import mascotasperdidas.publication.Publication;
-import mascotasperdidas.publication.PublicationRepository;
-import mascotasperdidas.publication.PublicationType;
-import mascotasperdidas.publication.Species;
-import mascotasperdidas.user.User;
-import mascotasperdidas.user.UserRepository;
+import java.util.UUID;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
-@EntityScan(basePackageClasses = {User.class, Publication.class})
-@EnableJpaRepositories(basePackageClasses = {UserRepository.class, PublicationRepository.class})
 public class FeedSeeds implements CommandLineRunner {
+    private static final Path DEMO = Path.of("demo");
     private static final String DEMO_PASSWORD = "Mascotas-Demo-2026";
 
-    private final UserRepository users;
-    private final PublicationRepository publications;
+    record Example(String title, String description, String species, String type, String size, String colors,
+            String distinctiveMarks, double latitude, double longitude, String zoneId, OffsetDateTime date,
+            OffsetDateTime createdAt, List<UUID> photos) {}
 
-    private final ZoneRepository zones;
+    private final JdbcTemplate db;
+    private final ObjectMapper mapper;
 
-    public FeedSeeds(UserRepository users, PublicationRepository publications, ZoneRepository zones) {
-        this.zones = zones;
-        this.users = users;
-        this.publications = publications;
+    public FeedSeeds(JdbcTemplate db, ObjectMapper mapper) {
+        this.db = db;
+        this.mapper = mapper;
     }
 
     public static void main(String[] args) {
@@ -46,39 +40,45 @@ public class FeedSeeds implements CommandLineRunner {
     }
 
     @Override
-    @Transactional
-    public void run(String... args) {
-        var encoder = new BCryptPasswordEncoder();
-        var santiago = users.save(new User("santiago.dopazo", "santiago.dopazo@pets.com", encoder.encode(DEMO_PASSWORD)));
-        var astora = users.save(new User("Astora", "astora@feed.example.invalid", encoder.encode(DEMO_PASSWORD)));
+    @Transactional(rollbackFor = IOException.class)
+    public void run(String... args) throws IOException {
+        List<Example> examples = mapper.readValue(DEMO.resolve("publications.json").toFile(), new TypeReference<>() {});
+        db.execute("LOCK TABLE users, publications, photos IN SHARE ROW EXCLUSIVE MODE");
+        long owner = demoUser("santiago.dopazo", "santiago.dopazo@pets.com");
+        long finder = demoUser("Astora", "astora@feed.example.invalid");
+        for (Example example : examples) {
+            if (example.photos().isEmpty()) {
+                throw new IllegalArgumentException("Missing seed cover: " + example.title());
+            }
+            String cover = photoUrl(example.photos().get(0));
+            if (Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT FROM photos WHERE url = ?)",
+                    Boolean.class, cover))) {
+                continue;
+            }
+            long author = example.type().equals("FOUND") ? finder : owner;
+            long publication = db.queryForObject("""
+                    INSERT INTO publications (user_id, title, description, species, type, size, colors,
+                        distinctive_marks, latitude, longitude, zone_id, date, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                    """, Long.class, author, example.title(), example.description(), example.species(),
+                    example.type(), example.size(), example.colors(), example.distinctiveMarks(),
+                    example.latitude(), example.longitude(), example.zoneId(), example.date(), example.createdAt());
+            for (int position = 0; position < example.photos().size(); position++) {
+                UUID photo = example.photos().get(position);
+                byte[] jpeg = Files.readAllBytes(DEMO.resolve("photos").resolve(photo + ".jpg"));
+                db.update("INSERT INTO photos (publication_id, position, url, jpeg) VALUES (?, ?, ?, ?)",
+                        publication, position, photoUrl(photo), jpeg);
+            }
+        }
+    }
 
-        publications.save(new Publication(astora, PublicationType.FOUND, "Perro en Boedo", "Mestizo sin collar cerca de la plaza.",
-                new PetCharacteristics(Species.DOG, PetSize.MEDIUM, "Marrón", ""),
-                new Location(-34.630, -58.416, zones.getReferenceById("caba-boedo")), Instant.parse("2026-11-08T19:30:00Z"), List.of()));
-        publications.save(new Publication(santiago, PublicationType.LOST, "Mora en Almagro", "Gata negra con una pata blanca.",
-                new PetCharacteristics(Species.CAT, PetSize.SMALL, "Negro y blanco", ""),
-                new Location(-34.600, -58.421, zones.getReferenceById("caba-almagro")), Instant.parse("2026-11-09T17:00:00Z"), List.of()));
-        publications.save(new Publication(santiago, PublicationType.LOST, "Luna en Almagro", "Labradora con collar azul.",
-                new PetCharacteristics(Species.DOG, PetSize.LARGE, "Dorado", ""),
-                new Location(-34.604, -58.422, zones.getReferenceById("caba-almagro")), Instant.parse("2026-11-11T02:55:00Z"),
-                List.of(new Photo("https://example.org/mascotas/luna-frente.jpg"),
-                        new Photo("https://example.org/mascotas/luna-collar.jpg"))));
-        publications.save(new Publication(astora, PublicationType.FOUND, "Gato en Caballito", "Se acercó a la puerta de casa.",
-                new PetCharacteristics(Species.CAT, PetSize.SMALL, "Atigrado", ""),
-                new Location(-34.618, -58.443, zones.getReferenceById("caba-caballito")), Instant.parse("2026-11-11T03:05:00Z"),
-                List.of(new Photo("https://example.org/mascotas/gato.jpg"))));
+    private long demoUser(String name, String email) {
+        db.update("INSERT INTO users (username, email, password) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING",
+                name, email, new BCryptPasswordEncoder().encode(DEMO_PASSWORD));
+        return db.queryForObject("SELECT id FROM users WHERE email = ?", Long.class, email);
+    }
 
-        var toby = new Publication(santiago, PublicationType.LOST, "Toby volvió a casa", "Su familia ya lo encontró.",
-                new PetCharacteristics(Species.DOG, PetSize.MEDIUM, "Blanco", ""),
-                new Location(-34.606, -58.425, zones.getReferenceById("caba-almagro")), Instant.parse("2026-11-10T13:00:00Z"), List.of());
-        toby.close();
-        publications.save(toby);
-
-        var withdrawn = new Publication(astora, PublicationType.FOUND, "Aviso cancelado", "El autor retiró el aviso.",
-                new PetCharacteristics(Species.CAT, PetSize.SMALL, "Gris", ""),
-                new Location(-34.620, -58.440, zones.getReferenceById("caba-caballito")), Instant.parse("2026-11-11T11:30:00Z"), List.of());
-        withdrawn.cancel();
-        publications.save(withdrawn);
+    private static String photoUrl(UUID id) {
+        return "/api/public/photos/" + id;
     }
 }
-
