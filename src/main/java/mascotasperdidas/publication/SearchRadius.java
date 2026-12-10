@@ -25,6 +25,11 @@ public record SearchRadius(double latitude, double longitude, double km) {
         return cb.sum(north, cb.prod(east, cb.function("cos", Double.class, deltaLon)));
     }
 
+    public static int distanceMeters(double proximity) {
+        double angle = Math.acos(Math.max(-1, Math.min(1, proximity)));
+        return (int) Math.round(EARTH_RADIUS_KM * 1000 * angle);
+    }
+
     double minimumProximity() {
         return Math.cos(km / EARTH_RADIUS_KM);
     }
