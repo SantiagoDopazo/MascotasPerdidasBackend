@@ -28,6 +28,10 @@ public class Conversation {
         this.createdAt = Instant.now();
     }
 
+    User otherParticipant(long userId) {
+        return initiator.getId() == userId ? publication.getAuthor() : initiator;
+    }
+
     public Long getId() { return id; }
     public Publication getPublication() { return publication; }
     public User getInitiator() { return initiator; }

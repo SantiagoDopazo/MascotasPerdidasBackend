@@ -10,5 +10,6 @@ public interface NotificationItem {
     String getActor();
     String getPublicationTitle();
     Long getActivePublicationId();
+    Long getConversationId();
 }
 
