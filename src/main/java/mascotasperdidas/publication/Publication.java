@@ -75,6 +75,9 @@ public class Publication {
     @Column(length = 150)
     private String contact;
 
+    @Column(name = "contact_public", nullable = false)
+    private boolean contactPublic;
+
     @Embedded
     private PublicationState state = new ActivePublication();
 
@@ -90,9 +93,10 @@ public class Publication {
         this(author, type, title, description, characteristics, location, occurredAt, photos, Clock.systemUTC());
     }
 
-    public Publication(User author, PublicationType type, String title, String description, String contact,
+    public Publication(User author, PublicationType type, String title, String description, String contact, boolean contactPublic,
             PetCharacteristics characteristics, Location location, Instant occurredAt, List<Photo> photos) {
         this(author, type, title, description, characteristics, location, occurredAt, photos);
+        this.contactPublic = contactPublic;
         this.contact = contact == null || contact.isBlank() ? null : contact.strip();
     }
 
@@ -181,7 +185,9 @@ public class Publication {
     public Long getId() { return id; }
     public User getAuthor() { return author; }
     public PublicationType getType() { return type; }
-    public String getContact() { return contact; }
+    public String contactFor(boolean authenticated) {
+        return contactPublic || authenticated ? contact : null;
+    }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public PetCharacteristics getCharacteristics() { return characteristics; }

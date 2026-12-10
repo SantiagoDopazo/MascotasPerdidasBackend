@@ -44,7 +44,7 @@ public class PublicPublicationsController {
 
     @GetMapping("/{id}")
     public PublicationDetailResponse detail(@PathVariable long id) {
-        return publications.detail(id);
+        return publications.detail(id, false);
     }
 }
 
