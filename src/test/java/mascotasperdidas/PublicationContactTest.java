@@ -38,18 +38,22 @@ class PublicationContactTest {
         var pet = new PetCharacteristics(Species.DOG, PetSize.SMALL, "negro", "");
         String contact = "contact@example.test";
         var publication = publications.saveAndFlush(new Publication(author, PublicationType.LOST, "Milo",
-                "Perro perdido", contact, contactPublic, pet, new Location(-34.6, -58.4, zone),
+                "Perro perdido", contact, "+54 9 11 1234 5678", "nuevo@example.test", contactPublic, pet, new Location(-34.6, -58.4, zone),
                 Instant.now(), List.of()));
         long id = publication.getId();
 
         mvc.perform(get("/api/public/publications/{id}", id))
                 .andExpect(status().isOk())
+                .andExpect(contactPublic ? jsonPath("$.contactPhone").value("+54 9 11 1234 5678") : jsonPath("$.contactPhone").doesNotExist())
+                .andExpect(contactPublic ? jsonPath("$.contactEmail").value("nuevo@example.test") : jsonPath("$.contactEmail").doesNotExist())
                 .andExpect(contactPublic ? jsonPath("$.contact").value(contact) : jsonPath("$.contact").doesNotExist());
         mvc.perform(get("/api/user/publications/{id}", id))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/user/publications/{id}", id)
                         .header("Authorization", "Bearer " + jwt.generateAccessToken(reader.getEmail())))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contactPhone").value("+54 9 11 1234 5678"))
+                .andExpect(jsonPath("$.contactEmail").value("nuevo@example.test"))
                 .andExpect(jsonPath("$.contact").value(contact));
     }
 }
