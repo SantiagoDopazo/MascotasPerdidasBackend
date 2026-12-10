@@ -75,6 +75,12 @@ public class Publication {
     @Column(length = 150)
     private String contact;
 
+    @Column(name = "contact_phone", length = 40)
+    private String contactPhone;
+
+    @Column(name = "contact_email", length = 150)
+    private String contactEmail;
+
     @Column(name = "contact_public", nullable = false)
     private boolean contactPublic;
 
@@ -93,9 +99,12 @@ public class Publication {
         this(author, type, title, description, characteristics, location, occurredAt, photos, Clock.systemUTC());
     }
 
-    public Publication(User author, PublicationType type, String title, String description, String contact, boolean contactPublic,
+    public Publication(User author, PublicationType type, String title, String description, String contact,
+            String contactPhone, String contactEmail, boolean contactPublic,
             PetCharacteristics characteristics, Location location, Instant occurredAt, List<Photo> photos) {
         this(author, type, title, description, characteristics, location, occurredAt, photos);
+        this.contactPhone = contactPhone;
+        this.contactEmail = contactEmail;
         this.contactPublic = contactPublic;
         this.contact = contact == null || contact.isBlank() ? null : contact.strip();
     }
@@ -185,6 +194,12 @@ public class Publication {
     public Long getId() { return id; }
     public User getAuthor() { return author; }
     public PublicationType getType() { return type; }
+    public String contactPhoneFor(boolean authenticated) {
+        return contactPublic || authenticated ? contactPhone : null;
+    }
+    public String contactEmailFor(boolean authenticated) {
+        return contactPublic || authenticated ? contactEmail : null;
+    }
     public String contactFor(boolean authenticated) {
         return contactPublic || authenticated ? contact : null;
     }

@@ -8,6 +8,8 @@ public record PublicationDetailResponse(
         PetSize size,
         String colors,
         String distinctiveMarks,
-        String contact) {
+        String contact,
+        String contactPhone,
+        String contactEmail) {
 }
 
