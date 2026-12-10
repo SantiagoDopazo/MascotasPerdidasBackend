@@ -153,6 +153,45 @@ propiedades de la conexión, esas propiedades reemplazan los valores del archivo
 base; para usar las variables, quitar del archivo local las propiedades de conexión.
 Spring Boot no carga archivos `.env` automáticamente.
 
+#### Bases existentes con dos historiales de reportes
+
+La secuencia del proyecto crea `reports` en V1 y agrega `resolved_at` y
+`resolved_by` en V10. Una base nueva y una base que ya registró esa secuencia
+pueden arrancar normalmente. Para identificar el historial de una instalación:
+
+```sql
+SELECT version, script, checksum, success
+FROM flyway_schema_history
+WHERE version IN ('1', '10')
+ORDER BY installed_rank;
+```
+
+La V1 original tiene checksum `1458887449` y V10 tiene `1142210753`.
+El commit `4481c2b` también circuló con ambas columnas incluidas en V1
+(checksum `1811254318`). **Sólo para esa variante**, antes de desplegar:
+
+1. Respaldar la base y comprobar que `reports.resolved_at` es `timestamptz`
+   y `reports.resolved_by` es `bigint`, ambos anulables, con la referencia de
+   `resolved_by` a `users(id) ON DELETE SET NULL`.
+2. Desde la raíz de esta versión del repo, configurar la CLI de Flyway con
+   `FLYWAY_URL` (JDBC), `FLYWAY_USER` y `FLYWAY_PASSWORD` para la misma base
+   y esquema que usa el backend. Ejecutar
+   `flyway -locations=filesystem:src/main/resources/db/migration validate`.
+   Continuar únicamente si la única discrepancia de una migración aplicada es
+   el checksum conocido de V1 y las pendientes corresponden a archivos de esta versión.
+3. Con las instancias del backend detenidas, ejecutar:
+
+   ```sh
+   flyway -locations=filesystem:src/main/resources/db/migration repair
+   flyway -locations=filesystem:src/main/resources/db/migration -outOfOrder=true migrate
+   flyway -locations=filesystem:src/main/resources/db/migration validate
+   ```
+
+El primer comando alinea el historial. El segundo permite registrar la V10
+pendiente incluso si ya se aplicaron versiones posteriores. V10 conserva las
+columnas y sus datos si ya existen. El arranque habitual mantiene la validación
+de Flyway y su orden normal.
+
 ### 5. Verificar y ejecutar el servidor
 
 Desde la raíz del proyecto (Windows, macOS o Linux):
