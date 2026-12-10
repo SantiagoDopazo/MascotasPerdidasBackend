@@ -9,6 +9,14 @@ La plataforma funcionará como una red social donde los usuarios podrán publica
 Java 17, Spring Boot 3.5.16, Maven, PostgreSQL 17, Spring Data JPA,
 Bean Validation y Actuator.
 
+### Correo de confirmación en Render
+
+La imagen Docker carga el perfil `render`, que configura Gmail y el enlace al
+frontend público. En **Environment** del backend, guardá la contraseña de
+aplicación de Gmail en `SPRING_MAIL_PASSWORD`. Es la única variable de correo
+necesaria. El remitente y el enlace están en
+[`application-render.properties`](src/main/resources/application-render.properties).
+
 ### 1. Instalar las dependencias
 
 Se necesita **JDK 17**, **PostgreSQL 17**, **Git** y **GNU Make**.

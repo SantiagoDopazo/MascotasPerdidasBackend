@@ -8,6 +8,7 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar
 ENV SERVER_PORT=10000
+ENV SPRING_PROFILES_INCLUDE=render
 EXPOSE 10000
 ENTRYPOINT ["java", "-jar", "app.jar"]
 
