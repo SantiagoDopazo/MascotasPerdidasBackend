@@ -49,9 +49,14 @@ public class User {
     }
 
     public User(String name, String email, String passwordHash) {
+        this(name, email, passwordHash, UserRole.USER);
+    }
+
+    public User(String name, String email, String passwordHash, UserRole role) {
         this.name = name;
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
+        this.role = role;
     }
 
     public static String normalizeEmail(String email) {
