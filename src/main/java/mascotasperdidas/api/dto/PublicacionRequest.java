@@ -19,6 +19,7 @@ public record PublicacionRequest(
         @NotNull PublicationType type,
         @NotBlank @Size(max = 120) String title,
         @NotBlank @Size(max = 2000) String description,
+        @Size(max = 150) String contact,
         @NotBlank @Size(max = 100) String zoneId,
         @NotNull LocalDate date,
         @NotNull PetSize size,

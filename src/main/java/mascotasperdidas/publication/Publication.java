@@ -72,6 +72,9 @@ public class Publication {
     @Column(name = "description", nullable = false, columnDefinition = "text")
     private String description;
 
+    @Column(length = 150)
+    private String contact;
+
     @Embedded
     private PublicationState state = new ActivePublication();
 
@@ -85,6 +88,12 @@ public class Publication {
             PetCharacteristics characteristics, Location location,
             Instant occurredAt, List<Photo> photos) {
         this(author, type, title, description, characteristics, location, occurredAt, photos, Clock.systemUTC());
+    }
+
+    public Publication(User author, PublicationType type, String title, String description, String contact,
+            PetCharacteristics characteristics, Location location, Instant occurredAt, List<Photo> photos) {
+        this(author, type, title, description, characteristics, location, occurredAt, photos);
+        this.contact = contact == null || contact.isBlank() ? null : contact.strip();
     }
 
     Publication(User author, PublicationType type, String title, String description,
@@ -172,6 +181,7 @@ public class Publication {
     public Long getId() { return id; }
     public User getAuthor() { return author; }
     public PublicationType getType() { return type; }
+    public String getContact() { return contact; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public PetCharacteristics getCharacteristics() { return characteristics; }
