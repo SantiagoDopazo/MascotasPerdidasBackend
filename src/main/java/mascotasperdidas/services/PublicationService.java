@@ -20,6 +20,7 @@ import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationFilter;
 import mascotasperdidas.publication.PublicationRepository;
 import mascotasperdidas.publication.PublicationRepository.FeedPhoto;
+import mascotasperdidas.publication.PublicationRepository.ReportSummary;
 import mascotasperdidas.publication.PublicationSpecifications;
 import mascotasperdidas.user.User;
 import org.springframework.data.domain.Page;
@@ -108,8 +109,11 @@ public class PublicationService {
         Map<Long, List<FotoResponse>> photos = ids.isEmpty() ? Map.of() : publications.findFeedPhotos(ids).stream()
                 .collect(Collectors.groupingBy(FeedPhoto::getPublicationId,
                         Collectors.mapping(PublicationService::toPhotoResponse, Collectors.toList())));
+        Map<Long, String> reports = includeStatus && !ids.isEmpty() ? publications.findReportSummaries(ids).stream()
+                .collect(Collectors.toMap(ReportSummary::getPublicationId, ReportSummary::getStatus)) : Map.of();
         return PageResponse.from(result.map(p -> toResponse(p, photos.getOrDefault(p.getId(), List.of()),
-                includeStatus ? p.getState().getCode() : null)));
+                includeStatus ? p.getState().getCode() : null,
+                includeStatus && p.isWithdrawnByModeration() ? "WITHDRAWN" : reports.get(p.getId()))));
     }
 
     @Transactional(readOnly = true)
@@ -118,7 +122,7 @@ public class PublicationService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var photos = publications.findFeedPhotos(List.of(id)).stream().map(PublicationService::toPhotoResponse).toList();
         var pet = publication.getCharacteristics();
-        return new PublicationDetailResponse(toResponse(publication, photos, null), pet.size(), pet.colors(),
+        return new PublicationDetailResponse(toResponse(publication, photos, null, null), pet.size(), pet.colors(),
                 pet.distinctiveMarks(), publication.contactFor(authenticated), publication.contactPhoneFor(authenticated),
                 publication.contactEmailFor(authenticated));
     }
@@ -127,7 +131,7 @@ public class PublicationService {
         return new FotoResponse(photo.getId(), photo.getUrl());
     }
 
-    private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos, String status) {
+    private PublicacionResponse toResponse(Publication publication, List<FotoResponse> photos, String status, String moderationStatus) {
         var author = publication.getAuthor();
         var location = publication.getLocation();
         return new PublicacionResponse(publication.getId(), publication.getCharacteristics().species(),
@@ -135,7 +139,7 @@ public class PublicationService {
                 location.zone().getId(), location.zone().getName() + ", " + location.zone().getJurisdiction(), location.latitude(), location.longitude(),
                 publication.getOccurredAt().atZone(PUBLICATION_ZONE).toLocalDate(),
                 publication.getCreatedAt().atZone(PUBLICATION_ZONE).toLocalDateTime(),
-                new AutorResponse(author.getId(), author.getName()), photos, status);
+                new AutorResponse(author.getId(), author.getName()), photos, status, moderationStatus);
     }
 }
 

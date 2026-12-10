@@ -34,7 +34,7 @@ public class ReportService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-        Report report = new Report(publication, user, request.reason(), request.details());
+        Report report = new Report(publication, user, request.category(), request.reason(), request.details());
         reportRepository.save(report);
     }
 }

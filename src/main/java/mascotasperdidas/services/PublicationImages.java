@@ -63,6 +63,14 @@ public class PublicationImages {
         }
     }
 
+    public byte[] ownerPhoto(long publicationId, long photoId, long ownerId) {
+        return jdbc.query("""
+                SELECT f.jpeg FROM photos f JOIN publications p ON p.id = f.publication_id
+                WHERE p.id = ? AND f.id = ? AND p.user_id = ? AND f.jpeg IS NOT NULL
+                """, (rs, row) -> rs.getBytes(1), publicationId, photoId, ownerId).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     public byte[] activePhoto(UUID id) {
         return jdbc.query("""
                 SELECT f.jpeg FROM photos f JOIN publications p ON p.id = f.publication_id

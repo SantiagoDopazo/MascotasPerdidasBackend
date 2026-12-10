@@ -22,6 +22,10 @@ public class Report {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 24)
+    private ReportCategory category;
+
     @Column(nullable = false, length = 100)
     private String reason;
 
@@ -44,10 +48,11 @@ public class Report {
 
     public Report() {}
 
-    public Report(Publication publication, User user, String reason, String details) {
+    public Report(Publication publication, User user, ReportCategory category, String reason, String details) {
         this.publication = publication;
         this.user = user;
-        this.reason = reason;
+        this.category = category;
+        this.reason = category == ReportCategory.OTHER ? reason.strip() : category.label();
         this.details = details;
     }
 
@@ -60,6 +65,7 @@ public class Report {
     public Long getId() { return id; }
     public Publication getPublication() { return publication; }
     public User getUser() { return user; }
+    public ReportCategory getCategory() { return category; }
     public String getReason() { return reason; }
     public String getDetails() { return details; }
     public ReportStatus getStatus() { return status; }

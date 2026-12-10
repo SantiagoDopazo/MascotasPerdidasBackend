@@ -37,6 +37,19 @@ public interface PublicationRepository extends JpaRepository<Publication, Long>,
             """, nativeQuery = true)
     List<FeedPhoto> findFeedPhotos(List<Long> ids);
 
+    @Query(value = """
+            SELECT publication_id AS "publicationId",
+                   CASE WHEN bool_or(status = 'PENDING') THEN 'PENDING' ELSE 'REVIEWED' END AS status
+            FROM reports WHERE publication_id IN (:ids) AND status IN ('PENDING', 'REVIEWED')
+            GROUP BY publication_id
+            """, nativeQuery = true)
+    List<ReportSummary> findReportSummaries(List<Long> ids);
+
+    interface ReportSummary {
+        Long getPublicationId();
+        String getStatus();
+    }
+
     interface FeedPhoto {
         Long getPublicationId();
         Long getId();

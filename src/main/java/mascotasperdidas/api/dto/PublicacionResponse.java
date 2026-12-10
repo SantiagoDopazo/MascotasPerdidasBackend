@@ -22,6 +22,7 @@ public record PublicacionResponse(
         LocalDateTime createdAt,
         AutorResponse author,
         List<FotoResponse> photos,
-        @JsonInclude(JsonInclude.Include.NON_NULL) String status) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String status,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String moderationStatus) {
 }
 
