@@ -1,5 +1,8 @@
 package mascotasperdidas.services;
 
+import mascotasperdidas.api.dto.MapPublication;
+import mascotasperdidas.publication.PublicationMapRepository;
+import mascotasperdidas.publication.SearchRadius;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -37,8 +40,10 @@ public class PublicationService {
     private final PublicationRepository publications;
 
     private final LocationService locations;
+    private final PublicationMapRepository maps;
 
-    public PublicationService(PublicationRepository publications, LocationService locations) {
+    public PublicationService(PublicationRepository publications, LocationService locations, PublicationMapRepository maps) {
+        this.maps = maps;
         this.locations = locations;
         this.publications = publications;
     }
@@ -85,20 +90,44 @@ public class PublicationService {
         return list(request, page, size, PublicationSpecifications.byAuthor(authorId), true);
     }
 
-    private PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size,
-            Specification<Publication> visibility, boolean includeStatus) {
+    @Transactional(readOnly = true)
+    public List<MapPublication> map(PublicacionFiltro request) {
+        var filter = filter(request);
+        if (filter.radius() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí un punto y un radio.");
+        }
+        return maps.markers(PublicationSpecifications.publiclyVisible().and(PublicationSpecifications.matching(filter)));
+    }
+
+    private PublicationFilter filter(PublicacionFiltro request) {
         var from = request.dateFrom();
         var to = request.dateTo();
         if (from != null && to != null && from.isAfter(to)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dateFrom debe ser anterior o igual a dateTo");
         }
 
-        var filter = new PublicationFilter(
+        SearchRadius radius = null;
+        if (request.latitude() != null || request.longitude() != null || request.radiusKm() != null) {
+            if (request.latitude() == null || request.longitude() == null || request.radiusKm() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "latitude, longitude y radiusKm van juntos.");
+            }
+            try {
+                radius = new SearchRadius(request.latitude(), request.longitude(), request.radiusKm());
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+            }
+        }
+        return new PublicationFilter(
                 request.species(),
                 request.type(),
                 request.zoneId(), request.areaId(),
                 from == null ? null : from.atStartOfDay(PUBLICATION_ZONE).toInstant(),
-                to == null ? null : to.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant());
+                to == null ? null : to.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant(), radius);
+    }
+
+    private PageResponse<PublicacionResponse> list(PublicacionFiltro request, int page, int size,
+            Specification<Publication> visibility, boolean includeStatus) {
+        var filter = filter(request);
         Page<Publication> result = publications.findAll(visibility.and(PublicationSpecifications.matching(filter)),
                 PageRequest.of(page, size, FEED_ORDER));
         List<Long> ids = result.getContent().stream().map(Publication::getId).toList();

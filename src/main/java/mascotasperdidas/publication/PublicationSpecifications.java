@@ -34,6 +34,10 @@ public final class PublicationSpecifications {
             if (filter.areaId() != null && !filter.areaId().isBlank()) {
                 conditions.add(cb.equal(root.get("location").get("area").get("id"), filter.areaId()));
             }
+            if (filter.radius() != null) {
+                var radius = filter.radius();
+                conditions.add(cb.ge(radius.proximity(root.get("location"), cb), radius.minimumProximity()));
+            }
             if (filter.from() != null) {
                 conditions.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), filter.from()));
             }

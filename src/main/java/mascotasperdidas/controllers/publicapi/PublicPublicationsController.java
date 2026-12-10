@@ -1,5 +1,7 @@
 package mascotasperdidas.controllers.publicapi;
 
+import java.util.List;
+import mascotasperdidas.api.dto.MapPublication;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import mascotasperdidas.api.dto.CommentResponse;
@@ -33,6 +35,11 @@ public class PublicPublicationsController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return publications.listPublic(filter, page, size);
+    }
+
+    @GetMapping("/map")
+    public List<MapPublication> map(@ModelAttribute PublicacionFiltro filter) {
+        return publications.map(filter);
     }
 
     @GetMapping("/{id}/comments")
