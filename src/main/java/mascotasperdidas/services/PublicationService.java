@@ -12,8 +12,6 @@ import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
 import mascotasperdidas.api.dto.PublicacionResponse;
 import mascotasperdidas.api.dto.PublicationDetailResponse;
-import mascotasperdidas.publication.Location;
-import mascotasperdidas.publication.ZoneRepository;
 import mascotasperdidas.publication.PetCharacteristics;
 import mascotasperdidas.publication.Photo;
 import mascotasperdidas.publication.Publication;
@@ -38,10 +36,10 @@ public class PublicationService {
     private static final Sort FEED_ORDER = Sort.by(Sort.Direction.DESC, "createdAt", "id");
     private final PublicationRepository publications;
 
-    private final ZoneRepository zones;
+    private final LocationService locations;
 
-    public PublicationService(PublicationRepository publications, ZoneRepository zones) {
-        this.zones = zones;
+    public PublicationService(PublicationRepository publications, LocationService locations) {
+        this.locations = locations;
         this.publications = publications;
     }
 
@@ -55,9 +53,7 @@ public class PublicationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha no puede ser futura");
         }
         var pet = new PetCharacteristics(request.species(), request.size(), request.colors(), request.distinctiveMarks());
-        var zone = zones.findById(request.zoneId()).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí una zona del catálogo"));
-        var location = new Location(request.latitude(), request.longitude(), zone);
+        var location = locations.forPublication(request.latitude(), request.longitude(), request.zoneId());
         var photos = photoReferences.stream().map(Photo::new).toList();
         var publication = new Publication(author, request.type(), request.title(), request.description(), request.contact(),
                 request.contactPhone(), request.contactEmail(), request.contactPublic(),
@@ -100,7 +96,7 @@ public class PublicationService {
         var filter = new PublicationFilter(
                 request.species(),
                 request.type(),
-                request.zoneId(),
+                request.zoneId(), request.areaId(),
                 from == null ? null : from.atStartOfDay(PUBLICATION_ZONE).toInstant(),
                 to == null ? null : to.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant());
         Page<Publication> result = publications.findAll(visibility.and(PublicationSpecifications.matching(filter)),
@@ -136,7 +132,7 @@ public class PublicationService {
         var location = publication.getLocation();
         return new PublicacionResponse(publication.getId(), publication.getCharacteristics().species(),
                 publication.getType(), publication.getTitle(), publication.getDescription(),
-                location.zone().getId(), location.zone().getName() + ", " + location.zone().getJurisdiction(), location.latitude(), location.longitude(),
+                location.zone() == null ? null : location.zone().getId(), location.label(), location.latitude(), location.longitude(),
                 publication.getOccurredAt().atZone(PUBLICATION_ZONE).toLocalDate(),
                 publication.getCreatedAt().atZone(PUBLICATION_ZONE).toLocalDateTime(),
                 new AutorResponse(author.getId(), author.getName()), photos, status, moderationStatus);

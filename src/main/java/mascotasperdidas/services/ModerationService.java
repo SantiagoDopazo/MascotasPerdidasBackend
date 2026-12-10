@@ -51,10 +51,10 @@ public class ModerationService {
         var reports = reportRepository.findByPublicationIdAndStatusOrderByCreatedAtDescIdDesc(publicationId, ReportStatus.PENDING);
         if (reports.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         var publication = reports.get(0).getPublication();
-        var zone = publication.getLocation().zone();
+        var location = publication.getLocation();
         var cover = publication.isPubliclyVisible() ? publicationRepository.findFeedPhotos(List.of(publicationId))
                 .stream().findFirst().map(PublicationRepository.FeedPhoto::getUrl).orElse(null) : null;
-        return new ModerationPreview(publication.getDescription(), zone.getName() + ", " + zone.getJurisdiction(),
+        return new ModerationPreview(publication.getDescription(), location.label(),
                 publication.getAuthor().getName(), publication.getType(), publication.getCharacteristics().species(),
                 publication.isPubliclyVisible(), cover, reports.stream().map(this::toResponse).toList());
     }
