@@ -1,5 +1,6 @@
 package mascotasperdidas.services;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -11,12 +12,14 @@ import java.util.UUID;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -27,14 +30,17 @@ public class EmailConfirmationService {
     private final JavaMailSender mail;
     private final String from;
     private final String page;
+    private final String template;
+    private final ClassPathResource illustration = new ClassPathResource("mail/confirmation-paw.png");
 
     public EmailConfirmationService(UserRepository users, JavaMailSender mail,
                                     @Value("${app.confirmation.from}") String from,
-                                    @Value("${app.confirmation.page}") String page) {
+                                    @Value("${app.confirmation.page}") String page) throws IOException {
         this.users = users;
         this.mail = mail;
         this.from = from;
         this.page = page;
+        this.template = new ClassPathResource("mail/confirmation.html").getContentAsString(StandardCharsets.UTF_8);
     }
 
     @Transactional
@@ -52,15 +58,18 @@ public class EmailConfirmationService {
 
         String token = UUID.randomUUID().toString();
         user.issueConfirmation(hash(token), now.plus(VALIDITY));
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(user.getEmail());
-        message.setSubject("Confirmá tu correo en Mascotas Perdidas");
-        message.setText("Para activar tu cuenta, abrí este enlace y confirmá tu correo:\n\n"
-                + page + "#token=" + token
-                + "\n\nEl enlace vence en 24 horas. Si no creaste esta cuenta, ignorá este mensaje.");
+        String link = page + "#token=" + token;
+        String plainText = "Para activar tu cuenta, abrí este enlace y confirmá tu correo:\n\n" + link
+                + "\n\nEl enlace vence en 24 horas. Si no creaste esta cuenta, podés ignorar este correo.";
         try {
-            mail.send(message);
+            mail.send(mime -> {
+                var message = new MimeMessageHelper(mime, MimeMessageHelper.MULTIPART_MODE_RELATED, "UTF-8");
+                message.setFrom(from);
+                message.setTo(user.getEmail());
+                message.setSubject("Confirmá tu correo en Mascotas Perdidas");
+                message.setText(plainText, template.replace("{{confirmationUrl}}", HtmlUtils.htmlEscape(link)));
+                message.addInline("confirmation-paw", illustration, "image/png");
+            });
         } catch (MailException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "No se pudo enviar el correo de confirmación. Volvé a intentar.", e);
