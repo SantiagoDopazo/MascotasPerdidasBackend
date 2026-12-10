@@ -5,6 +5,7 @@ import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationRepository;
 import mascotasperdidas.report.Report;
 import mascotasperdidas.report.ReportRepository;
+import mascotasperdidas.report.ReportStatus;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,10 @@ public class ReportService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        // The publication lock serializes this check with other submissions for the same notice.
+        if (reportRepository.existsByPublicationIdAndUserIdAndStatus(publicationId, user.getId(), ReportStatus.PENDING)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya tenés un reporte pendiente para esta publicación.");
+        }
         Report report = new Report(publication, user, request.category(), request.reason(), request.details());
         reportRepository.save(report);
     }

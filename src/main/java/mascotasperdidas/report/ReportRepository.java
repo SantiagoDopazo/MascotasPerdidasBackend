@@ -18,6 +18,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     @Query("select r from Report r where r.id = :id")
     Optional<Report> findByIdForUpdate(long id);
 
+    boolean existsByPublicationIdAndUserIdAndStatus(long publicationId, long userId, ReportStatus status);
+
     String PENDING_GROUPS = """
             FROM reports r JOIN publications p ON p.id = r.publication_id
             JOIN users u ON u.id = r.user_id
