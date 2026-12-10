@@ -8,7 +8,9 @@ import mascotasperdidas.report.ReportRepository;
 import mascotasperdidas.report.ReportStatus;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -42,29 +44,34 @@ public class ModerationService {
                 .collect(Collectors.toList());
     }
 
+    private Report pendingReport(Long id) {
+        Report report = reportRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (report.getStatus() != ReportStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El reporte ya fue resuelto");
+        }
+        return report;
+    }
+
     @Transactional
     public void dismissReport(Long reportId, String adminEmail) {
-        Report report = reportRepository.findById(reportId)
-                .orElseThrow(() -> new IllegalArgumentException("Reporte no encontrado"));
+        Report report = pendingReport(reportId);
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Admin no encontrado"));
 
         report.resolve(ReportStatus.DISMISSED, admin);
-        reportRepository.save(report);
     }
 
     @Transactional
-    public void reviewedPublication(Long reportId, String adminEmail) {
-        Report report = reportRepository.findById(reportId)
-                .orElseThrow(() -> new IllegalArgumentException("Reporte no encontrado"));
+    public void withdrawPublication(Long reportId, String adminEmail) {
+        Report report = pendingReport(reportId);
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Admin no encontrado"));
 
-        Publication publication = report.getPublication();
-        publication.close();
-        publicationRepository.save(publication);
+        Publication publication = publicationRepository.findByIdForUpdate(report.getPublication().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        publication.withdrawFromPublicView();
 
         report.resolve(ReportStatus.REVIEWED, admin);
-        reportRepository.save(report);
     }
 }

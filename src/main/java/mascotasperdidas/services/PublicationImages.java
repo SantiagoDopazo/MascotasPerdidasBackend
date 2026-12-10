@@ -66,7 +66,7 @@ public class PublicationImages {
     public byte[] activePhoto(UUID id) {
         return jdbc.query("""
                 SELECT f.jpeg FROM photos f JOIN publications p ON p.id = f.publication_id
-                WHERE f.url = ? AND f.jpeg IS NOT NULL AND p.status = 'ACTIVE'
+                WHERE f.url = ? AND f.jpeg IS NOT NULL AND p.status = 'ACTIVE' AND NOT p.withdrawn_by_moderation
                 """, (rs, row) -> rs.getBytes(1), PATH + id).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }

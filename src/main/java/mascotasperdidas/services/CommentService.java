@@ -36,7 +36,7 @@ public class CommentService {
         try {
             comment = publication.addComment(author, text);
         } catch (IllegalStateException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está activa", ex);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está disponible", ex);
         }
         Comment saved = comments.save(comment);
         notifications.notifyPublicationAuthor(saved);
@@ -45,7 +45,7 @@ public class CommentService {
 
     @Transactional(readOnly = true)
     public PageResponse<CommentResponse> listPublic(long publicationId, int page, int size) {
-        publications.findById(publicationId).filter(Publication::isActive)
+        publications.findById(publicationId).filter(Publication::isPubliclyVisible)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var pageable = PageRequest.of(page, size, Sort.by("createdAt", "id"));
         return PageResponse.from(comments.findByPublicationId(publicationId, pageable).map(CommentResponse::from));

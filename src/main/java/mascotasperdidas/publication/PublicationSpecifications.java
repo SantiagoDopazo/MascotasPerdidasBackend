@@ -9,8 +9,10 @@ public final class PublicationSpecifications {
     private PublicationSpecifications() {
     }
 
-    public static Specification<Publication> active() {
-        return (root, query, cb) -> cb.equal(root.get("state").get("code"), "ACTIVE");
+    public static Specification<Publication> publiclyVisible() {
+        return (root, query, cb) -> cb.and(
+                cb.equal(root.get("state").get("code"), "ACTIVE"),
+                cb.isFalse(root.get("withdrawnByModeration")));
     }
 
     public static Specification<Publication> byAuthor(long authorId) {

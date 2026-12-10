@@ -30,8 +30,8 @@ public class ModerationController {
     }
 
     @PostMapping("/reports/{id}/reviewed")
-    public ResponseEntity<Void> reviewedPublication(@PathVariable Long id, Authentication authentication) {
-        moderationService.reviewedPublication(id, authentication.getName());
+    public ResponseEntity<Void> withdrawPublication(@PathVariable Long id, Authentication authentication) {
+        moderationService.withdrawPublication(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }

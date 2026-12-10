@@ -87,6 +87,9 @@ public class Publication {
     @Embedded
     private PublicationState state = new ActivePublication();
 
+    @Column(name = "withdrawn_by_moderation", nullable = false)
+    private boolean withdrawnByModeration;
+
     @Column(name = "deactivated_at")
     private Instant deactivatedAt;
 
@@ -142,7 +145,7 @@ public class Publication {
     }
 
     public Comment addComment(User author, String text) {
-        if (!isActive()) {
+        if (!isPubliclyVisible()) {
             throw new IllegalStateException("publication.inactive.comment");
         }
         Comment comment = new Comment(this, author, text, clock.instant());
@@ -178,6 +181,14 @@ public class Publication {
     private void deactivate(PublicationState target) {
         deactivatedAt = clock.instant();
         state = target;
+    }
+
+    public void withdrawFromPublicView() {
+        withdrawnByModeration = true;
+    }
+
+    public boolean isPubliclyVisible() {
+        return !withdrawnByModeration && isActive();
     }
 
     public boolean isActive() {

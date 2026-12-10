@@ -36,8 +36,8 @@ public class ConversationService {
         }
         Conversation conversation = conversations.findByPublicationIdAndInitiatorId(publicationId, sender.getId())
                 .orElseGet(() -> {
-                    if (!publication.isActive()) {
-                        throw new ResponseStatusException(HttpStatus.CONFLICT, "Publication is inactive");
+                    if (!publication.isPubliclyVisible()) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT, "Publication is unavailable");
                     }
                     return conversations.save(new Conversation(publication, sender));
                 });
@@ -60,7 +60,7 @@ public class ConversationService {
         Conversation conversation = forParticipant(id, userId);
         Publication publication = conversation.getPublication();
         var page = messages.findByConversationIdOrderByIdDesc(id, pageable).map(MessageResponse::from);
-        return new ConversationHistoryResponse(publication.getId(), publication.getTitle(), publication.isActive(),
+        return new ConversationHistoryResponse(publication.getId(), publication.getTitle(), publication.isPubliclyVisible(),
                 conversation.otherParticipant(userId).getName(), PageResponse.from(page));
     }
 

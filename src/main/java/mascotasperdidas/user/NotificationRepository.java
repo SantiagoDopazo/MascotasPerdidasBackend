@@ -15,7 +15,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query(value = """
             SELECT n.id, n.type, n.read_status AS "readStatus", n.created_at AS "createdAt",
                    m.conversation_id AS "conversationId", u.username AS actor, p.title AS "publicationTitle",
-                   CASE WHEN p.status = 'ACTIVE' THEN p.id END AS "activePublicationId"
+                   CASE WHEN p.status = 'ACTIVE' AND NOT p.withdrawn_by_moderation THEN p.id END AS "activePublicationId"
               FROM notifications n
               LEFT JOIN comments c ON c.id = n.comment_id
               LEFT JOIN messages m ON m.id = n.message_id

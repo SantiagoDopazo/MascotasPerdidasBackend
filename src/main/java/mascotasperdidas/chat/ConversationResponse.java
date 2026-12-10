@@ -11,7 +11,7 @@ public record ConversationResponse(long id, long publicationId, String publicati
         Conversation conversation = latest.getConversation();
         Publication publication = conversation.getPublication();
         User other = conversation.otherParticipant(userId);
-        return new ConversationResponse(conversation.getId(), publication.getId(), publication.getTitle(), publication.isActive(),
+        return new ConversationResponse(conversation.getId(), publication.getId(), publication.getTitle(), publication.isPubliclyVisible(),
                 new AutorResponse(other.getId(), other.getName()), conversation.getCreatedAt(), MessageResponse.from(latest));
     }
 }

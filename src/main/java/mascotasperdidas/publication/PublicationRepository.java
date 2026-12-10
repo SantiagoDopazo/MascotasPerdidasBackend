@@ -74,7 +74,7 @@ public interface PublicationRepository extends JpaRepository<Publication, Long>,
                    ph.embedding <=> CAST(:embedding AS vector) AS "distance"
             FROM photos ph
             JOIN publications p ON p.id = ph.publication_id
-            WHERE p.status = 'ACTIVE'
+            WHERE p.status = 'ACTIVE' AND NOT p.withdrawn_by_moderation
               AND ph.embedding IS NOT NULL
             ORDER BY "distance", ph.id
             LIMIT :limit

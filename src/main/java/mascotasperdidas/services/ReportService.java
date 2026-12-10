@@ -7,7 +7,10 @@ import mascotasperdidas.report.Report;
 import mascotasperdidas.report.ReportRepository;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReportService {
@@ -24,9 +27,11 @@ public class ReportService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public void createReport(Long publicationId, String userEmail, ReportRequest request) {
-        Publication publication = publicationRepository.findById(publicationId)
-                .orElseThrow(() -> new IllegalArgumentException("Publicación no encontrada"));
+        Publication publication = publicationRepository.findByIdForUpdate(publicationId)
+                .filter(Publication::isPubliclyVisible)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
         Report report = new Report(publication, user, request.reason(), request.details());
