@@ -184,6 +184,22 @@ El backend usa el puerto 8080 y PostgreSQL el 5432 por defecto.
 Si falla la autenticación, revisar usuario y contraseña; si se rechaza la conexión,
 revisar que PostgreSQL esté iniciado y que la URL tenga el puerto correcto.
 
+### Probar la aplicación con varias cuentas
+
+Ejecutar `make seed` para cargar 33 avisos con 130 fotos y fechas relativas al día de la carga.
+Al repetirlo, se reponen los avisos de la demo y sus comentarios, conversaciones, notificaciones y reportes.
+Las tres cuentas de la tabla vuelven a tener la clave local `Mascotas-Demo-2026`.
+
+| Cuenta | Recorrido |
+| --- | --- |
+| `luz@demo.example.invalid` | Publicó **Nagini**. Tiene un comentario de Tomi, un chat para continuar y contacto público. En su perfil figuran **Freya**, cerrada con el chat disponible, y **Aria**, retirada por moderación. |
+| `tomi@demo.example.invalid` | Puede responderle a Luz desde Mensajes y ver la notificación de su respuesta. Publicó **Lara** hoy y puede cerrarla desde su perfil. Su email de contacto es visible al iniciar sesión. |
+| `moderacion@demo.example.invalid` | En **Administración → Reportes**, **Olavo** tiene dos pendientes y **Coco** uno. Se puede filtrar por categoría, descartar uno o retirar un aviso. La cuenta también permite probar el catálogo territorial. |
+
+Para probar un reporte nuevo, entrar como Tomi y reportar **Nagini**. Comprobarlo desde Moderación.
+Para probar un cierre, abrir **Lara** como visitante y cerrarla como Tomi. Al volver a abrir el detalle público deja de estar disponible.
+Las situaciones, los datos de contacto y las ubicaciones son de demostración.
+
 ### Comandos habituales
 
 | Comando | Acción |
@@ -191,6 +207,7 @@ revisar que PostgreSQL esté iniciado y que la URL tenga el puerto correcto.
 | `make setup` | Copiar la plantilla de configuración si aún no existe |
 | `make start` | Iniciar el backend en el puerto 8080 |
 | `make test` | Ejecutar los tests contra PostgreSQL local |
+| `make seed` | Reponer los escenarios de prueba en `mascotas_perdidas` de localhost:5432 |
 | `make build` | Ejecutar tests y generar `target/mascotas-perdidas-backend-0.0.1-SNAPSHOT.jar` |
 | `make help` | Mostrar los comandos disponibles |
 
