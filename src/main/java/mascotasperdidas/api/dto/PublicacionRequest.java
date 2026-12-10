@@ -25,7 +25,7 @@ public record PublicacionRequest(
         @Size(max = 40) @Pattern(regexp = "(?:\\+|00)[1-9](?:[ ().-]*[0-9]){7,14}") String contactPhone,
         @Size(max = 150) @Email String contactEmail,
         boolean contactPublic,
-        @NotBlank @Size(max = 100) String zoneId,
+        @Size(max = 100) String zoneId,
         @NotNull LocalDate date,
         @NotNull PetSize size,
         @NotBlank String colors,

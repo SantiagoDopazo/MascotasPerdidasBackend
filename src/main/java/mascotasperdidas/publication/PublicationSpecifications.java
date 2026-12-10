@@ -31,6 +31,9 @@ public final class PublicationSpecifications {
             if (filter.zoneId() != null) {
                 conditions.add(cb.equal(root.get("location").get("zone").get("id"), filter.zoneId()));
             }
+            if (filter.areaId() != null && !filter.areaId().isBlank()) {
+                conditions.add(cb.equal(root.get("location").get("area").get("id"), filter.areaId()));
+            }
             if (filter.from() != null) {
                 conditions.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), filter.from()));
             }

@@ -11,6 +11,7 @@ public record PublicacionFiltro(
         Species species,
         PublicationType type,
         String zoneId,
+        String areaId,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 }
