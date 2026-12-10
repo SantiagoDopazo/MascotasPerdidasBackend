@@ -1,6 +1,9 @@
 package mascotasperdidas.controllers;
 
 import mascotasperdidas.api.dto.ReportResponse;
+import mascotasperdidas.api.dto.ModerationPreview;
+import mascotasperdidas.api.dto.PageResponse;
+import mascotasperdidas.api.dto.ReportedPublication;
 import mascotasperdidas.services.ModerationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,6 +19,18 @@ public class ModerationController {
 
     public ModerationController(ModerationService moderationService) {
         this.moderationService = moderationService;
+    }
+
+    @GetMapping("/publications")
+    public PageResponse<ReportedPublication> publications(@RequestParam(defaultValue = "") String term,
+            @RequestParam(defaultValue = "false") boolean repeated, @RequestParam(defaultValue = "false") boolean byCount,
+            @RequestParam(defaultValue = "0") int page) {
+        return moderationService.pendingPublications(term, repeated, byCount, page);
+    }
+
+    @GetMapping("/publications/{id}")
+    public ModerationPreview preview(@PathVariable long id) {
+        return moderationService.preview(id);
     }
 
     @GetMapping("/reports")

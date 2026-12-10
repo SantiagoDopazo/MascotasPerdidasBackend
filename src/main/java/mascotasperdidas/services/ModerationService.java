@@ -1,6 +1,10 @@
 package mascotasperdidas.services;
 
 import mascotasperdidas.api.dto.ReportResponse;
+import mascotasperdidas.api.dto.ModerationPreview;
+import mascotasperdidas.api.dto.PageResponse;
+import mascotasperdidas.api.dto.ReportedPublication;
+import org.springframework.data.domain.PageRequest;
 import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationRepository;
 import mascotasperdidas.report.Report;
@@ -14,7 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ModerationService {
@@ -32,16 +35,32 @@ public class ModerationService {
     @Transactional(readOnly = true)
     public List<ReportResponse> getPendingReports() {
         return reportRepository.findByStatus(ReportStatus.PENDING).stream()
-                .map(r -> new ReportResponse(
-                        r.getId(),
-                        r.getPublication().getId(),
-                        r.getPublication().getTitle(),
-                        r.getReason(),
-                        r.getDetails(),
-                        r.getUser().getEmail(),
-                        r.getCreatedAt()
-                ))
-                .collect(Collectors.toList());
+                .map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ReportedPublication> pendingPublications(String term, boolean repeated, boolean byCount, int page) {
+        if (page < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return PageResponse.from(reportRepository.pendingGroups(term.strip(), repeated ? 2 : 1, byCount,
+                PageRequest.of(page, 12)));
+    }
+
+    @Transactional(readOnly = true)
+    public ModerationPreview preview(long publicationId) {
+        var reports = reportRepository.findByPublicationIdAndStatusOrderByCreatedAtDescIdDesc(publicationId, ReportStatus.PENDING);
+        if (reports.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        var publication = reports.get(0).getPublication();
+        var zone = publication.getLocation().zone();
+        var cover = publication.isPubliclyVisible() ? publicationRepository.findFeedPhotos(List.of(publicationId))
+                .stream().findFirst().map(PublicationRepository.FeedPhoto::getUrl).orElse(null) : null;
+        return new ModerationPreview(publication.getDescription(), zone.getName() + ", " + zone.getJurisdiction(),
+                publication.getAuthor().getName(), publication.getType(), publication.getCharacteristics().species(),
+                publication.isPubliclyVisible(), cover, reports.stream().map(this::toResponse).toList());
+    }
+
+    private ReportResponse toResponse(Report report) {
+        return new ReportResponse(report.getId(), report.getPublication().getId(), report.getPublication().getTitle(),
+                report.getReason(), report.getDetails(), report.getUser().getEmail(), report.getCreatedAt());
     }
 
     private Report pendingReport(Long id) {
