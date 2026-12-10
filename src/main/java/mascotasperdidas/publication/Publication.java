@@ -84,6 +84,13 @@ public class Publication {
     @Column(name = "contact_public", nullable = false)
     private boolean contactPublic;
 
+    @Column(name = "edit_revision", nullable = false)
+    private long editRevision;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "closure_outcome", length = 20)
+    private ClosureOutcome closureOutcome;
+
     @Embedded
     private PublicationState state = new ActivePublication();
 
@@ -170,8 +177,28 @@ public class Publication {
         }
     }
 
+    public void revise(String title, String description, String contact, String phone, String email, boolean publiclyVisible) {
+        state.validateEditing();
+        this.description = validateDescription(description);
+        this.title = title.strip();
+        this.contact = contact;
+        this.contactPhone = phone;
+        this.contactEmail = email;
+        this.contactPublic = publiclyVisible;
+        editRevision++;
+    }
+
+    public long getEditRevision() { return editRevision; }
+    public boolean isContactPublic() { return contactPublic; }
+    public ClosureOutcome getClosureOutcome() { return closureOutcome; }
+
     public void close() {
+        close(null);
+    }
+
+    public void close(ClosureOutcome outcome) {
         deactivate(state.close());
+        closureOutcome = outcome;
     }
 
     public void cancel() {
@@ -227,4 +254,3 @@ public class Publication {
     public List<Comment> getComments() { return List.copyOf(comments); }
     public List<Photo> getPhotos() { return List.copyOf(photos); }
 }
-

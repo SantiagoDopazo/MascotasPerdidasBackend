@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import mascotasperdidas.api.dto.AutorResponse;
 import mascotasperdidas.api.dto.FotoResponse;
+import mascotasperdidas.api.dto.PublicationEdit;
+import mascotasperdidas.publication.ClosureOutcome;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
 import mascotasperdidas.api.dto.PublicacionRequest;
@@ -62,17 +64,50 @@ public class PublicationService {
     }
 
     @Transactional
-    public void close(long id, User author) {
+    public void close(long id, User author, ClosureOutcome outcome) {
+        Publication publication = lockOwned(id, author);
+        try {
+            publication.close(outcome);
+        } catch (IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está activa", ex);
+        }
+    }
+
+    private Publication lockOwned(long id, User author) {
         Publication publication = publications.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!publication.getAuthor().getId().equals(author.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
-        try {
-            publication.close();
-        } catch (IllegalStateException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación ya no está activa", ex);
+        return publication;
+    }
+
+    private Publication editable(long id, User author) {
+        var publication = lockOwned(id, author);
+        if (!publication.isPubliclyVisible()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El aviso ya no admite cambios");
         }
+        return publication;
+    }
+
+    @Transactional
+    public PublicationEdit editForm(long id, User author) {
+        var p = editable(id, author);
+        return new PublicationEdit(p.getEditRevision(), p.getTitle(), p.getDescription(), p.contactFor(true),
+                p.contactPhoneFor(true), p.contactEmailFor(true), p.isContactPublic());
+    }
+
+    @Transactional
+    public void edit(long id, User author, PublicationEdit edit, List<String> additionalPhotos) {
+        var p = editable(id, author);
+        if (p.getEditRevision() != edit.revision()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El aviso cambió desde que lo abriste");
+        }
+        if (!additionalPhotos.isEmpty() && p.getPhotos().size() + additionalPhotos.size() > 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El aviso admite hasta diez fotos");
+        }
+        p.revise(edit.title(), edit.description(), edit.contact(), edit.contactPhone(), edit.contactEmail(), edit.contactPublic());
+        additionalPhotos.forEach(url -> p.addPhoto(new Photo(url)));
     }
 
     @Transactional(readOnly = true)
@@ -135,7 +170,7 @@ public class PublicationService {
                 location.zone() == null ? null : location.zone().getId(), location.label(), location.latitude(), location.longitude(),
                 publication.getOccurredAt().atZone(PUBLICATION_ZONE).toLocalDate(),
                 publication.getCreatedAt().atZone(PUBLICATION_ZONE).toLocalDateTime(),
-                new AutorResponse(author.getId(), author.getName()), photos, status, moderationStatus);
+                new AutorResponse(author.getId(), author.getName()), photos, status, moderationStatus,
+                status == null ? null : publication.getClosureOutcome());
     }
 }
-
