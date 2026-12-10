@@ -24,8 +24,9 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             WHERE r.status = 'PENDING'
             GROUP BY p.id, p.title
             HAVING count(*) >= :minimum
-              AND (cast(p.id as text) = :term OR bool_or(
-                strpos(lower(concat_ws(' ', p.title, r.reason, r.details, u.email)), lower(:term)) > 0))
+              AND bool_or((:category = '' OR r.category = :category)
+                AND (cast(p.id as text) = :term OR
+                     strpos(lower(concat_ws(' ', p.title, r.reason, r.details, u.email)), lower(:term)) > 0))
             """;
 
     @Query(value = """
@@ -36,7 +37,7 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
                      max(r.created_at) DESC, p.id DESC
             """, countQuery = "SELECT count(*) FROM (SELECT p.id " + PENDING_GROUPS + ") groups_found",
             nativeQuery = true)
-    Page<ReportedPublication> pendingGroups(String term, int minimum, boolean byCount, Pageable pageable);
+    Page<ReportedPublication> pendingGroups(String term, String category, int minimum, boolean byCount, Pageable pageable);
 
     @EntityGraph(attributePaths = {"user", "publication", "publication.author", "publication.location.zone"})
     List<Report> findByPublicationIdAndStatusOrderByCreatedAtDescIdDesc(Long publicationId, ReportStatus status);

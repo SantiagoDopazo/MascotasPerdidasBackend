@@ -183,6 +183,8 @@ public class Publication {
         state = target;
     }
 
+    public boolean isWithdrawnByModeration() { return withdrawnByModeration; }
+
     public void withdrawFromPublicView() {
         withdrawnByModeration = true;
     }

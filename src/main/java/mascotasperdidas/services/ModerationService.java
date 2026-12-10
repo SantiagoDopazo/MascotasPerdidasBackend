@@ -1,6 +1,7 @@
 package mascotasperdidas.services;
 
 import mascotasperdidas.api.dto.ReportResponse;
+import mascotasperdidas.report.ReportCategory;
 import mascotasperdidas.api.dto.ModerationPreview;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.ReportedPublication;
@@ -39,9 +40,9 @@ public class ModerationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ReportedPublication> pendingPublications(String term, boolean repeated, boolean byCount, int page) {
+    public PageResponse<ReportedPublication> pendingPublications(String term, ReportCategory category, boolean repeated, boolean byCount, int page) {
         if (page < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        return PageResponse.from(reportRepository.pendingGroups(term.strip(), repeated ? 2 : 1, byCount,
+        return PageResponse.from(reportRepository.pendingGroups(term.strip(), category == null ? "" : category.name(), repeated ? 2 : 1, byCount,
                 PageRequest.of(page, 12)));
     }
 
@@ -60,7 +61,7 @@ public class ModerationService {
 
     private ReportResponse toResponse(Report report) {
         return new ReportResponse(report.getId(), report.getPublication().getId(), report.getPublication().getTitle(),
-                report.getReason(), report.getDetails(), report.getUser().getEmail(), report.getCreatedAt());
+                report.getCategory(), report.getReason(), report.getDetails(), report.getUser().getEmail(), report.getCreatedAt());
     }
 
     private Report pendingReport(Long id) {

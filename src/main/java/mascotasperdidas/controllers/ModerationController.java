@@ -1,6 +1,7 @@
 package mascotasperdidas.controllers;
 
 import mascotasperdidas.api.dto.ReportResponse;
+import mascotasperdidas.report.ReportCategory;
 import mascotasperdidas.api.dto.ModerationPreview;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.ReportedPublication;
@@ -24,8 +25,8 @@ public class ModerationController {
     @GetMapping("/publications")
     public PageResponse<ReportedPublication> publications(@RequestParam(defaultValue = "") String term,
             @RequestParam(defaultValue = "false") boolean repeated, @RequestParam(defaultValue = "false") boolean byCount,
-            @RequestParam(defaultValue = "0") int page) {
-        return moderationService.pendingPublications(term, repeated, byCount, page);
+            @RequestParam(required = false) ReportCategory category, @RequestParam(defaultValue = "0") int page) {
+        return moderationService.pendingPublications(term, category, repeated, byCount, page);
     }
 
     @GetMapping("/publications/{id}")

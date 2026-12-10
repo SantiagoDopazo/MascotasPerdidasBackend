@@ -74,6 +74,13 @@ public class UserPublicationsController {
         publications.close(id, principal.getUser());
     }
 
+    @GetMapping(value = "/{id}/photos/{photoId}", produces = MediaType.IMAGE_JPEG_VALUE)
+    public org.springframework.http.ResponseEntity<byte[]> ownerPhoto(@PathVariable long id, @PathVariable long photoId,
+            @AuthenticationPrincipal UserDetailsImpl principal) {
+        return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(images.ownerPhoto(id, photoId, principal.getUser().getId()));
+    }
+
     @GetMapping("/{id}")
     public PublicationDetailResponse detail(@PathVariable long id) {
         return publications.detail(id, true);
