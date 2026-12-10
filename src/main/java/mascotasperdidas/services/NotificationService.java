@@ -2,6 +2,8 @@ package mascotasperdidas.services;
 
 import mascotasperdidas.publication.Comment;
 import mascotasperdidas.chat.Message;
+import mascotasperdidas.sighting.Sighting;
+import mascotasperdidas.user.SightingNotification;
 import mascotasperdidas.user.MessageNotification;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.CommentNotification;
@@ -29,6 +31,10 @@ public class NotificationService {
             return;
         }
         notifications.save(new CommentNotification(comment));
+    }
+
+    public void notifySighting(Sighting sighting, User recipient) {
+        notifications.save(new SightingNotification(sighting, recipient));
     }
 
     public void notifyMessageRecipient(Message message, User recipient) {

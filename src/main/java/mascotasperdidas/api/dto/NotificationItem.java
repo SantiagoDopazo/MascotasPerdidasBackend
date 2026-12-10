@@ -11,5 +11,8 @@ public interface NotificationItem {
     String getPublicationTitle();
     Long getActivePublicationId();
     Long getConversationId();
+    Long getSightingId();
+    String getLandmark();
+    Instant getSeenAt();
 }
 
