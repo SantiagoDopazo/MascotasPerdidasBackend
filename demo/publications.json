@@ -1,0 +1,660 @@
+[
+  {
+    "title": "Nagini",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6038,
+    "longitude": -58.4197,
+    "zoneId": "caba-almagro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "68ff6398-e6fa-4c55-9007-71b652ccdfcb",
+      "ccc3bea1-dd52-410d-80f1-85e787de884f",
+      "a7eba920-eafb-45e3-9878-6ea2fefda8c5",
+      "bddc44dd-f107-40ad-be94-c5ab80c3f62e",
+      "4b6175f3-60be-41d1-8ac1-540f7ab79a97"
+    ]
+  },
+  {
+    "title": "Olavo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6199,
+    "longitude": -58.442,
+    "zoneId": "caba-caballito",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "1e7182f7-9e7a-42c7-abcf-2de2425210c6",
+      "2413cab2-148b-4616-94b6-df685f745842",
+      "a5ad161c-8fd9-4256-b180-e4effb9bcbd5",
+      "87eb9d94-81b2-4eb2-8453-7af9f3f83696",
+      "cda707fc-ec4e-4e9b-9f03-1af68e61cc5c"
+    ]
+  },
+  {
+    "title": "Freya",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6269,
+    "longitude": -58.416,
+    "zoneId": "caba-boedo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "095e883f-a3dd-4fcd-9780-f1e2f82454a1",
+      "c3b24ab4-0b7b-475e-b785-ddaf6267cd6e",
+      "94cd7465-89be-4fe3-a221-9e862d26c92a",
+      "29b7c947-c9f0-4552-be1d-853d6ddba37d"
+    ]
+  },
+  {
+    "title": "Milo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5991,
+    "longitude": -58.4398,
+    "zoneId": "caba-villa-crespo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "f21e710c-ca55-43e5-83c6-1455706dd5bf",
+      "2ff1080f-1507-4388-b289-c37c211e839e",
+      "429c06a7-55de-48f6-a719-ff100bbf592d",
+      "5230e43d-f336-4a16-a3a8-f0d540c07336",
+      "cbb40237-13ba-48c6-b217-e66493e4704d"
+    ]
+  },
+  {
+    "title": "Aria",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5104,
+    "longitude": -58.4913,
+    "zoneId": "gba-olivos",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "e88f716d-f568-4044-9827-3745fbdb8121",
+      "37707b1d-82d9-4ffb-abee-5591d84967c2",
+      "52fe9c97-7efc-4025-8385-491eeeb0f9df",
+      "18d7f675-4e20-4dc2-9b84-c43a130b302f",
+      "8fa59c51-4b4a-48dc-aad3-8e7ba64cff07"
+    ]
+  },
+  {
+    "title": "Lara",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.7018,
+    "longitude": -58.3908,
+    "zoneId": "gba-lanus",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "d55e7771-be8f-437b-a82b-e9cee62a9594",
+      "b0dd3d0d-460b-49c4-83da-81c4b2f2bf43",
+      "e8873fa0-6b6a-4cf4-909a-a46c32f870c3",
+      "604b817b-8df8-4dad-9aab-22d15c07f9b1",
+      "20182e88-850f-4d3f-a755-2b9ff1ecb5a1"
+    ]
+  },
+  {
+    "title": "Chimuelo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6506,
+    "longitude": -58.6195,
+    "zoneId": "gba-moron",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "41bd2ebb-a320-44cb-b6ad-bec65bc5670e",
+      "1148912a-745f-454a-af5f-363c292edc21",
+      "80777f8e-a5c5-4dbd-9790-fc7205d97929",
+      "9aa4d91d-8974-436f-8557-81485f8bf306",
+      "1faa03d7-e26e-46ba-b115-652976cf89b2"
+    ]
+  },
+  {
+    "title": "Coco",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.7202,
+    "longitude": -58.254,
+    "zoneId": "gba-quilmes",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "ff3473ee-bcb7-42d8-a591-1bd575854bf6",
+      "a25d9e68-1484-46e3-9ed8-46eb8e942ddd",
+      "cba4f4aa-a29e-4ece-a867-9c66c681c345",
+      "66eb189d-a2a9-4670-88f4-4857c0a5246c",
+      "80eb86d4-2592-40d8-ac1f-a58fbbb0e844"
+    ]
+  },
+  {
+    "title": "Felipe",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6069,
+    "longitude": -58.4224,
+    "zoneId": "caba-almagro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "dbead171-6b1b-4445-8c63-e71f243fe4b8",
+      "b41f6cbf-79ec-4b4d-a7a9-16c2cc0a0f80",
+      "25c3bcc9-fdf0-4a5c-97e9-cd1141211936",
+      "11042607-d700-4ac7-9cc8-e8c4da845a9f",
+      "a7af1f33-8c3f-459e-8ad1-eb02d4f12ee9"
+    ]
+  },
+  {
+    "title": "Kira",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.613,
+    "longitude": -58.438,
+    "zoneId": "caba-caballito",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "b45d9354-9bdf-435b-bc60-6309a5f49e2c",
+      "2422763f-e660-466a-b730-e889d9a4ad21",
+      "2cf45d15-2b2e-4990-b6a0-3c7e08870b2a"
+    ]
+  },
+  {
+    "title": "Ringo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.631,
+    "longitude": -58.4192,
+    "zoneId": "caba-boedo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "ea2a6e9d-d5f4-46a4-9979-49a5dfb0af0d",
+      "c7b7a2bd-a02c-41d8-90c5-d674fbdc8fc5",
+      "62610d8f-1b28-4408-a30d-6a6e6b2040f8"
+    ]
+  },
+  {
+    "title": "Mu�eco",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5969,
+    "longitude": -58.4343,
+    "zoneId": "caba-villa-crespo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "d1ac7274-dd7b-4d6c-9e0c-23a8d701bdda",
+      "740051cd-f5cb-4230-a9a6-aa7e63afd278",
+      "f80ea7b0-0b21-4c8e-abe5-9ff4249038dd"
+    ]
+  },
+  {
+    "title": "Rosita",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.4706,
+    "longitude": -58.5122,
+    "zoneId": "gba-san-isidro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "919507f3-cbe1-4176-bf95-d5bbe45cfd33",
+      "ec949f7d-636c-456d-b15f-473ba57698b7"
+    ]
+  },
+  {
+    "title": "La Negra",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6628,
+    "longitude": -58.3656,
+    "zoneId": "gba-avellaneda",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "98cf6fa9-4b76-49d1-b9b1-38eb9716fcb7",
+      "f8005b68-e6cc-41b3-a5c0-76a907ab9fbf",
+      "574db334-c87d-4f97-baf5-add2c7d69e20",
+      "28e70c33-f989-4647-b94f-c2d709c9d343",
+      "7f662e7d-05ae-416a-8f99-b326ad67854b"
+    ]
+  },
+  {
+    "title": "Roco",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6404,
+    "longitude": -58.5632,
+    "zoneId": "gba-ramos-mejia",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "26e30da0-7989-4408-90a1-41e8d8c38daf",
+      "0301165b-2399-4d5b-ab0f-eb4f993a4875",
+      "a8843979-8ea4-4641-9af2-a0a0627dca2a",
+      "15bd2d64-707b-4ae5-ac23-c591b949e1ec",
+      "783bfc30-8b64-4d59-a009-5c1b2f7e1639",
+      "18f0657b-b299-4077-aed2-a65f766809bf"
+    ]
+  },
+  {
+    "title": "Manchitas",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5758,
+    "longitude": -58.5382,
+    "zoneId": "gba-san-martin",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "25bf0e9c-257f-444c-baa5-057777f8efa9",
+      "707136d5-5b65-4bbd-9993-e07f39276160",
+      "61752a73-d978-4bb2-b584-f9fba3071802"
+    ]
+  },
+  {
+    "title": "Igor",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6095,
+    "longitude": -58.4177,
+    "zoneId": "caba-almagro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "da112d29-a8ec-4ede-8eec-9391c97543ed",
+      "a748c9a5-248d-40b8-820a-571e561f12f7",
+      "16803c4c-27be-4c9a-9c62-277b4886f2a4",
+      "ab4625ba-ed28-4f9b-bff4-90f570dce5a3"
+    ]
+  },
+  {
+    "title": "Hannah",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6227,
+    "longitude": -58.4489,
+    "zoneId": "caba-caballito",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "9a7b519a-891a-40b9-94b0-58652eef9e22",
+      "3dce6e50-920d-4412-bc69-3f15cc7afa01",
+      "ae40de0e-635e-4bf7-8eca-8ae3092aaafd",
+      "2e5228f4-e4f5-4a87-b03a-f30c9333dca8"
+    ]
+  },
+  {
+    "title": "Lobo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6286,
+    "longitude": -58.4137,
+    "zoneId": "caba-boedo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "2c5bc63d-df6b-49b0-a005-301dcd3887b2",
+      "599d2c77-56c7-4cdd-a3da-5060e4c95b79",
+      "7ad1c3d9-3c98-485e-9f6f-994959bb9911"
+    ]
+  },
+  {
+    "title": "Milo bebe",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6004,
+    "longitude": -58.4441,
+    "zoneId": "caba-villa-crespo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "d0031f5c-7f1e-494d-88d2-2ff57f90b739",
+      "e67b2aaf-d40b-4fef-97e9-1f5ad695b36f",
+      "d0d8163c-a47f-402d-81b4-45ba3584e4fb",
+      "72198a89-95e9-4336-883b-d126b4b086d6"
+    ]
+  },
+  {
+    "title": "Rodolfo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5129,
+    "longitude": -58.4958,
+    "zoneId": "gba-olivos",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "6e666642-90ae-4e8e-85f0-a50094d8ec73",
+      "732d4ba8-88b2-4ae5-bbd6-68fea04a3cea",
+      "f39a6d80-c354-4bf3-b983-d2a2dc686b11"
+    ]
+  },
+  {
+    "title": "Miel",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.7053,
+    "longitude": -58.3934,
+    "zoneId": "gba-lanus",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "42067c06-08a0-4ce1-9e24-9bb8673245cf",
+      "12d72200-b0c5-4bbb-9f5b-c9d01c7ae92c"
+    ]
+  },
+  {
+    "title": "Polo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6529,
+    "longitude": -58.6235,
+    "zoneId": "gba-moron",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "83276c99-e6eb-4719-922b-b1c8c5530426",
+      "13ab35c9-ce8f-4fc4-9b46-c4a47f24af24",
+      "ed55794b-e88c-4afd-a03b-05d77f325d7a",
+      "38717291-a3e3-4c3a-a01f-5720c37738c0",
+      "39bac8e5-4814-4c34-ab10-df0d1a3a4ac3",
+      "ff50cbf4-3ac1-482d-81ba-32d907c66cdf",
+      "103204aa-eaad-478e-8fd1-5e194ddc3ed5"
+    ]
+  },
+  {
+    "title": "Milo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.7232,
+    "longitude": -58.2583,
+    "zoneId": "gba-quilmes",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "39c8a6c8-52b6-41fd-9e80-1f3560e6391d",
+      "3c0aa1a6-7af3-49eb-ae74-c95b5ff7ba40",
+      "dee9f024-a22a-456d-9657-cfa7128d221e",
+      "df741d81-bb3e-4fc6-80ba-7eb6ce370aa8"
+    ]
+  },
+  {
+    "title": "Tyler",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6015,
+    "longitude": -58.4253,
+    "zoneId": "caba-almagro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "8fcd4d38-a295-4aea-898c-2a0245856d47",
+      "5df7939f-a0e5-45f6-ab0c-f12ee3a0f638",
+      "962c6403-cadc-4e1f-8f39-59af6dc992d6",
+      "2a1e39bc-66cf-4780-9aa5-cc10b5b1438f",
+      "ea0396db-8069-4f0e-9373-26cffb592ee1"
+    ]
+  },
+  {
+    "title": "Fiona",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6152,
+    "longitude": -58.4523,
+    "zoneId": "caba-caballito",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "163aa38a-35d0-4c4a-bd77-03c48e4bd752",
+      "8df77e49-f678-4fc4-81e3-47954507f0f7",
+      "64d23d90-1a65-4a92-83b8-242e4680664f",
+      "7768a12d-c781-4373-a08c-b2343cde224f"
+    ]
+  },
+  {
+    "title": "Canela",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6341,
+    "longitude": -58.4174,
+    "zoneId": "caba-boedo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "24554ea6-8bd0-489a-bfc1-430cabc6f572",
+      "1b71d33f-b701-49b2-9b8c-f25437eff16f",
+      "a508fb0e-0f0b-4408-a7f3-e013d92d06cb"
+    ]
+  },
+  {
+    "title": "Brigadeiro",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "CAT",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5946,
+    "longitude": -58.4407,
+    "zoneId": "caba-villa-crespo",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "31c84117-9cd0-45b3-89fb-534f989b4512",
+      "3abcfd68-5295-4675-916e-cd5c574c7db4"
+    ]
+  },
+  {
+    "title": "Pipo",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.4735,
+    "longitude": -58.516,
+    "zoneId": "gba-san-isidro",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "07e63ed8-458e-480c-97c6-609dbe88f2b2",
+      "c2221131-e2ef-4706-a75b-bff4d2c2df3d",
+      "611e3be6-2273-4e55-8f06-f2a69b6196d6",
+      "8d222b0d-b834-4d2c-b452-4ab9fbbb4909"
+    ]
+  },
+  {
+    "title": "Uma",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6656,
+    "longitude": -58.3681,
+    "zoneId": "gba-avellaneda",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "4a4de4f4-9f31-4535-a6bd-5fd49b1c493a",
+      "c8633bae-3f68-4762-b3fa-5d1a6fa48551",
+      "65669ff7-54d7-4dba-869d-cae3f9425d51",
+      "f5275416-0e1d-47d7-ad27-87918997bdef",
+      "0022f2c8-8303-4360-80f3-26d221fa4941"
+    ]
+  },
+  {
+    "title": "Nacho",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.6433,
+    "longitude": -58.5667,
+    "zoneId": "gba-ramos-mejia",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "b45ac0cd-a8f2-4778-afed-78909d58f555",
+      "4d4dbf80-5f55-450f-8ced-ead76f86b847",
+      "08b2132e-d7e9-4ae3-8b5c-a569fa829b80",
+      "ab3e7882-8fc8-4b93-92f3-270fe44a7f38"
+    ]
+  },
+  {
+    "title": "Juan",
+    "description": "Ejemplo del TP con fotos del foro. La situación, el tamaño y la ubicación son simulados.",
+    "species": "DOG",
+    "type": "FOUND",
+    "size": "MEDIUM",
+    "colors": "Ver fotos",
+    "distinctiveMarks": null,
+    "latitude": -34.5786,
+    "longitude": -58.5417,
+    "zoneId": "gba-san-martin",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T15:21:55.535248-03:00",
+    "photos": [
+      "1950a7b1-52e4-4a2d-927a-c7a927c5ea01",
+      "a1939f83-2e3c-4f88-984a-0ca14172f4d4"
+    ]
+  },
+  {
+    "title": "Polo Prueba",
+    "description": "Un perro de prueba",
+    "species": "DOG",
+    "type": "LOST",
+    "size": "MEDIUM",
+    "colors": "Blanco",
+    "distinctiveMarks": "",
+    "latitude": 20,
+    "longitude": 30,
+    "zoneId": "caba-nunez",
+    "date": "2026-12-05T00:00:00-03:00",
+    "createdAt": "2026-12-05T17:36:04.721399-03:00",
+    "photos": [
+      "94b4b0a6-fb4b-472f-bb77-b0026c5e643b"
+    ]
+  }
+]
