@@ -14,12 +14,14 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     @Query(value = """
             SELECT n.id, n.type, n.read_status AS "readStatus", n.created_at AS "createdAt",
-                   u.username AS actor, p.title AS "publicationTitle",
+                   m.conversation_id AS "conversationId", u.username AS actor, p.title AS "publicationTitle",
                    CASE WHEN p.status = 'ACTIVE' THEN p.id END AS "activePublicationId"
               FROM notifications n
               LEFT JOIN comments c ON c.id = n.comment_id
-              LEFT JOIN users u ON u.id = c.user_id
-              LEFT JOIN publications p ON p.id = c.publication_id
+              LEFT JOIN messages m ON m.id = n.message_id
+              LEFT JOIN conversations t ON t.id = m.conversation_id
+              LEFT JOIN users u ON u.id = COALESCE(c.user_id, m.sender_id)
+              LEFT JOIN publications p ON p.id = COALESCE(c.publication_id, t.publication_id)
              WHERE n.recipient_id = :recipientId
              ORDER BY n.created_at DESC, n.id DESC
             """, countQuery = "SELECT count(*) FROM notifications WHERE recipient_id = :recipientId", nativeQuery = true)
