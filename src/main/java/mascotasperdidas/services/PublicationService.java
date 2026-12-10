@@ -80,7 +80,7 @@ public class PublicationService {
 
     @Transactional(readOnly = true)
     public PageResponse<PublicacionResponse> listPublic(PublicacionFiltro request, int page, int size) {
-        return list(request, page, size, PublicationSpecifications.active(), false);
+        return list(request, page, size, PublicationSpecifications.publiclyVisible(), false);
     }
 
     @Transactional(readOnly = true)
@@ -114,7 +114,7 @@ public class PublicationService {
 
     @Transactional(readOnly = true)
     public PublicationDetailResponse detail(long id, boolean authenticated) {
-        Publication publication = publications.findById(id).filter(Publication::isActive)
+        Publication publication = publications.findById(id).filter(Publication::isPubliclyVisible)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var photos = publications.findFeedPhotos(List.of(id)).stream().map(PublicationService::toPhotoResponse).toList();
         var pet = publication.getCharacteristics();
