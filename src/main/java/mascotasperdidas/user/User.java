@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,6 +35,28 @@ public class User {
     @Column(name = "role", nullable = false, length = 20)
     private UserRole role = UserRole.USER;
 
+    @Column(nullable = false)
+    private boolean confirmed;
+
+    @Column(name = "confirmation_hash", length = 64)
+    private String confirmationHash;
+
+    @Column(name = "confirmation_expires_at")
+    private Instant confirmationExpiresAt;
+
+    public void issueConfirmation(String hash, Instant expiresAt) {
+        this.confirmationHash = hash;
+        this.confirmationExpiresAt = expiresAt;
+    }
+
+    public Instant getConfirmationExpiresAt() {
+        return confirmationExpiresAt;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
     @OneToMany(mappedBy = "recipient")
     private List<Notification> notifications = new ArrayList<>();
 
@@ -57,6 +80,7 @@ public class User {
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
         this.role = role;
+        this.confirmed = role == UserRole.ADMIN;
     }
 
     public static String normalizeEmail(String email) {

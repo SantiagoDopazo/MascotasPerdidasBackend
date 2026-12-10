@@ -16,6 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -25,11 +26,14 @@ public class AuthService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailConfirmationService confirmations;
 
     public AuthService(AuthenticationManager authenticationManager,
                        UserRepository userRepository,
                        JwtService jwtService,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       EmailConfirmationService confirmations) {
+        this.confirmations = confirmations;
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
@@ -37,12 +41,8 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.password())
-        );
-
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        User user = userDetails.getUser();
+        User user = authenticate(request);
+        requireConfirmed(user);
 
         String accessToken = jwtService.generateAccessToken(user.getEmail());
         String refreshToken = jwtService.generateRefreshToken(user.getEmail());
@@ -50,6 +50,27 @@ public class AuthService {
         return buildAuthResponse(user, accessToken, refreshToken);
     }
 
+    private User authenticate(LoginRequest request) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email(), request.password())
+        );
+
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        return userDetails.getUser();
+    }
+
+    private void requireConfirmed(User user) {
+        if (!user.isConfirmed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Confirmá tu correo antes de iniciar sesión.");
+        }
+    }
+
+    public void resendConfirmation(LoginRequest request) {
+        User user = authenticate(request);
+        confirmations.resend(user.getEmail());
+    }
+
+    @Transactional
     public UsuarioResponse register(RegisterRequest request) {
         return createAccount(request, UserRole.USER);
     }
@@ -78,6 +99,7 @@ public class AuthService {
             throw ex;
         }
 
+        if (!newUser.isConfirmed()) confirmations.send(newUser);
         return userResponse(newUser);
     }
 
@@ -85,6 +107,7 @@ public class AuthService {
         String userEmail = jwtService.readRefreshSubject(refreshToken);
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+        requireConfirmed(user);
         return buildAuthResponse(user, jwtService.generateAccessToken(userEmail), refreshToken);
     }
 
@@ -100,3 +123,4 @@ public class AuthService {
         return new UsuarioResponse(user.getId(), user.getName(), user.getEmail(), role);
     }
 }
+

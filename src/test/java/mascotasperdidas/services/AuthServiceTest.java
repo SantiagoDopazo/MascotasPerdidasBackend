@@ -41,13 +41,19 @@ class AuthServiceTest {
     @Mock
     private Authentication authentication;
 
+    @Mock
+    private EmailConfirmationService confirmations;
+
     @InjectMocks
     private AuthService authService;
 
     @Test
     void shouldLoginSuccessfully() {
         LoginRequest request = new LoginRequest("test@test.com", "avengers2026");
-        User user = new User("Test", "test@test.com", "contraseniaEncriptada");
+        User user = mock(User.class);
+        when(user.isConfirmed()).thenReturn(true);
+        when(user.getEmail()).thenReturn("test@test.com");
+        when(user.getRole()).thenReturn(mascotasperdidas.user.UserRole.USER);
         UserDetailsImpl userDetails = new UserDetailsImpl(user);
 
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(authentication);
@@ -75,6 +81,7 @@ class AuthServiceTest {
         assertNotNull(response);
         assertEquals("juli", response.username());
         verify(userRepository, times(1)).save(any(User.class));
+        verify(confirmations).send(argThat(user -> !user.isConfirmed()));
     }
 
     @Test

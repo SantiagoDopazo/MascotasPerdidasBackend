@@ -5,3 +5,15 @@
 spring.datasource.url=jdbc:postgresql://localhost:5432/mascotas_perdidas
 spring.datasource.username=mascotas_app
 spring.datasource.password=CAMBIAR_POR_TU_PASSWORD_LOCAL
+
+# Registro público: usar un buzón SMTP local o los datos del proveedor de correo.
+# spring.mail.host=localhost
+# spring.mail.port=1025
+# spring.mail.username=
+# spring.mail.password=
+# spring.mail.properties.mail.smtp.auth=true
+# spring.mail.properties.mail.smtp.starttls.required=true
+# spring.mail.properties.mail.smtp.starttls.enable=true
+# app.confirmation.from=no-reply@tu-dominio.com
+# app.confirmation.page=http://localhost:5173/confirmar.html
+

@@ -3,6 +3,10 @@ package mascotasperdidas.controllers;
 import jakarta.validation.Valid;
 import mascotasperdidas.api.dto.*;
 import mascotasperdidas.services.AuthService;
+import mascotasperdidas.services.EmailConfirmationService;
+import org.springframework.web.server.ResponseStatusException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +16,10 @@ public class AuthController {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService) {
+    private final EmailConfirmationService confirmations;
+
+    public AuthController(AuthService authService, EmailConfirmationService confirmations) {
+        this.confirmations = confirmations;
         this.authService = authService;
     }
 
@@ -27,6 +34,26 @@ public class AuthController {
         return authService.register(request);
     }
 
+    public record ConfirmationRequest(@NotBlank @Size(max = 100) String token) {}
+
+    @PostMapping("/confirm")
+    public ResponseEntity<Void> confirm(@Valid @RequestBody ConfirmationRequest request) {
+        confirmations.confirm(request.token());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/resend-confirmation")
+    public ResponseEntity<Void> resend(@Valid @RequestBody LoginRequest request) {
+        authService.resendConfirmation(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> authError(ResponseStatusException error) {
+        var status = org.springframework.http.HttpStatus.valueOf(error.getStatusCode().value());
+        return ResponseEntity.status(status).body(ErrorResponse.of(status.value(), status.getReasonPhrase(), error.getReason()));
+    }
+
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@RequestParam String refreshToken) {
         return ResponseEntity.ok(authService.refreshToken(refreshToken));
@@ -37,3 +64,4 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 }
+

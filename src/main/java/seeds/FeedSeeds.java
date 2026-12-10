@@ -104,9 +104,9 @@ public class FeedSeeds implements CommandLineRunner {
 
     private long user(String name, String email, String role, String password, boolean resetLogin) {
         String onConflict = resetLogin
-                ? "DO UPDATE SET username = excluded.username, password = excluded.password, role = excluded.role"
+                ? "DO UPDATE SET username = excluded.username, password = excluded.password, role = excluded.role, confirmed = true, confirmation_hash = null, confirmation_expires_at = null"
                 : "DO NOTHING";
-        db.update("INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?) ON CONFLICT (email) "
+        db.update("INSERT INTO users (username, email, password, role, confirmed) VALUES (?, ?, ?, ?, true) ON CONFLICT (email) "
                 + onConflict, name, email, password, role);
         return db.queryForObject("SELECT id FROM users WHERE email = ?", Long.class, email);
     }
@@ -115,3 +115,4 @@ public class FeedSeeds implements CommandLineRunner {
         return "/api/public/photos/" + id;
     }
 }
+
