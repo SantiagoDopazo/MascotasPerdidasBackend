@@ -1,10 +1,12 @@
 package mascotasperdidas.services;
 
+import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import mascotasperdidas.api.dto.ZoneResponse;
+import mascotasperdidas.publication.GeographicArea;
 import mascotasperdidas.publication.Location;
 import mascotasperdidas.publication.Zone;
 import mascotasperdidas.publication.ZoneRepository;
@@ -23,8 +25,10 @@ public class LocationService {
     private record Center(String id, double latitude, double longitude) {}
     private final JdbcClient db;
     private final ZoneRepository zones;
+    private final EntityManager entities;
 
-    public LocationService(JdbcClient db, ZoneRepository zones) {
+    public LocationService(JdbcClient db, ZoneRepository zones, EntityManager entities) {
+        this.entities = entities;
         this.db = db;
         this.zones = zones;
     }
@@ -74,7 +78,7 @@ public class LocationService {
         return new Resolution(place.id(), label, exact && !choices.isEmpty(), choices);
     }
 
-    public Location forPublication(double latitude, double longitude, String requestedZone) {
+    public Location forPoint(double latitude, double longitude, String requestedZone) {
         var result = resolve(latitude, longitude);
         String zoneId = requestedZone;
         if (zoneId == null && result.exact() && result.zones().size() == 1) {
@@ -90,6 +94,7 @@ public class LocationService {
         } else if (result.exact()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Elegí uno de los barrios que comparten el límite");
         }
-        return new Location(latitude, longitude, zone);
+        var area = result.areaId() == null ? null : entities.getReference(GeographicArea.class, result.areaId());
+        return new Location(latitude, longitude, zone, area);
     }
 }

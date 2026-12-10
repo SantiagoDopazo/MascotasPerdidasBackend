@@ -4,6 +4,7 @@ import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationRepository;
 import mascotasperdidas.publication.ZoneRepository;
+import mascotasperdidas.services.LocationService;
 import mascotasperdidas.user.User;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,11 @@ public class SightingService {
     private final PublicationRepository publications;
     private final ZoneRepository zones;
     private final SightingRepository sightings;
+    private final LocationService locations;
 
-    public SightingService(PublicationRepository publications, ZoneRepository zones, SightingRepository sightings) {
+    public SightingService(PublicationRepository publications, ZoneRepository zones,
+            SightingRepository sightings, LocationService locations) {
+        this.locations = locations;
         this.publications = publications;
         this.zones = zones;
         this.sightings = sightings;
@@ -30,9 +34,16 @@ public class SightingService {
         if (!publication.isPubliclyVisible()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta publicación ya no recibe avistamientos.");
         }
+        if (request.latitude() != null && request.longitude() != null) {
+            var location = locations.forPoint(request.latitude(), request.longitude(), request.zoneId());
+            return sightings.save(new Sighting(publication, author, location.zone(), location.area(), request)).response();
+        }
+        if (request.latitude() != null || request.longitude() != null || request.zoneId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indicá las dos coordenadas del avistamiento.");
+        }
         var zone = zones.findById(request.zoneId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "La zona no existe."));
-        return sightings.save(new Sighting(publication, author, zone, request)).response();
+        return sightings.save(new Sighting(publication, author, zone, null, request)).response();
     }
 
     @Transactional(readOnly = true)

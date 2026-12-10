@@ -53,7 +53,7 @@ public class PublicationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha no puede ser futura");
         }
         var pet = new PetCharacteristics(request.species(), request.size(), request.colors(), request.distinctiveMarks());
-        var location = locations.forPublication(request.latitude(), request.longitude(), request.zoneId());
+        var location = locations.forPoint(request.latitude(), request.longitude(), request.zoneId());
         var photos = photoReferences.stream().map(Photo::new).toList();
         var publication = new Publication(author, request.type(), request.title(), request.description(), request.contact(),
                 request.contactPhone(), request.contactEmail(), request.contactPublic(),

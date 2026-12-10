@@ -8,8 +8,8 @@ record DemoActivity(JdbcTemplate db, long luz, long tomi, long neighbor, long ad
         switch (scenario) {
             case "chat" -> {
                 db.update("""
-                        INSERT INTO sightings (publication_id, user_id, zone_id, seen_at, landmark, details)
-                        VALUES (?, ?, 'caba-almagro', ?, ?, ?)
+                        INSERT INTO sightings (publication_id, user_id, zone_id, area_id, latitude, longitude, seen_at, landmark, details)
+                        VALUES (?, ?, 'caba-almagro', '02', -34.6064, -58.4185, ?, ?, ?)
                         """, publication, tomi, created.plusHours(1), "Entrada de la plaza Almagro",
                         "Vi una gata de pelaje gris que se escondió debajo de un banco.");
                 db.update("UPDATE publications SET contact_email = ?, contact_phone = ?, contact_public = true WHERE id = ?",
