@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import mascotasperdidas.api.dto.PageResponse;
+import mascotasperdidas.chat.ConversationHistoryResponse;
 import mascotasperdidas.chat.ConversationResponse;
 import mascotasperdidas.chat.ConversationService;
 import mascotasperdidas.chat.MessageRequest;
@@ -45,7 +46,7 @@ public class UserConversationsController {
     }
 
     @GetMapping("/conversations/{id}/messages")
-    public PageResponse<MessageResponse> history(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
+    public ConversationHistoryResponse history(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return conversations.history(id, principal.getUser().getId(), PageRequest.of(page, size));

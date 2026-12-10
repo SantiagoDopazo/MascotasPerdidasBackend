@@ -1,6 +1,9 @@
 package mascotasperdidas.services;
 
 import mascotasperdidas.publication.Comment;
+import mascotasperdidas.chat.Message;
+import mascotasperdidas.user.MessageNotification;
+import mascotasperdidas.user.User;
 import mascotasperdidas.user.CommentNotification;
 import mascotasperdidas.user.NotificationRepository;
 import mascotasperdidas.api.dto.NotificationItem;
@@ -26,6 +29,10 @@ public class NotificationService {
             return;
         }
         notifications.save(new CommentNotification(comment));
+    }
+
+    public void notifyMessageRecipient(Message message, User recipient) {
+        notifications.save(new MessageNotification(message, recipient));
     }
 
     public PageResponse<NotificationItem> list(long recipientId, int page, int size) {

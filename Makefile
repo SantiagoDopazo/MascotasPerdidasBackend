@@ -36,7 +36,6 @@ help:
 	@echo "make setup - Preparar la configuracion local sin sobrescribirla"
 	@echo "make start - Iniciar el backend con el perfil local"
 	@echo "make db-reset - Borrar los datos locales y aplicar todas las migraciones con Flyway"
-	@echo "make seed  - Cargar los ejemplos del feed en una base local limpia"
+	@echo "make seed  - Cargar los avisos demo con fotos que falten en la base local"
 	@echo "make test  - Verificar la conexion a PostgreSQL"
 	@echo "make build - Ejecutar tests y generar el JAR"
-

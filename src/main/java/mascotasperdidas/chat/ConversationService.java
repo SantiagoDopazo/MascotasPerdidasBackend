@@ -4,6 +4,7 @@ import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.publication.Publication;
 import mascotasperdidas.publication.PublicationRepository;
 import mascotasperdidas.user.User;
+import mascotasperdidas.services.NotificationService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,8 +17,11 @@ public class ConversationService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
 
+    private final NotificationService notifications;
+
     public ConversationService(PublicationRepository publications, ConversationRepository conversations,
-            MessageRepository messages) {
+            MessageRepository messages, NotificationService notifications) {
+        this.notifications = notifications;
         this.publications = publications;
         this.conversations = conversations;
         this.messages = messages;
@@ -52,13 +56,18 @@ public class ConversationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<MessageResponse> history(long id, long userId, Pageable pageable) {
-        forParticipant(id, userId);
-        return PageResponse.from(messages.findByConversationIdOrderByIdDesc(id, pageable).map(MessageResponse::from));
+    public ConversationHistoryResponse history(long id, long userId, Pageable pageable) {
+        Conversation conversation = forParticipant(id, userId);
+        Publication publication = conversation.getPublication();
+        var page = messages.findByConversationIdOrderByIdDesc(id, pageable).map(MessageResponse::from);
+        return new ConversationHistoryResponse(publication.getId(), publication.getTitle(), publication.isActive(),
+                conversation.otherParticipant(userId).getName(), PageResponse.from(page));
     }
 
     private MessageResponse saveMessage(Conversation conversation, User sender, String body) {
-        return MessageResponse.from(messages.save(new Message(conversation, sender, body)));
+        Message message = messages.save(new Message(conversation, sender, body));
+        notifications.notifyMessageRecipient(message, conversation.otherParticipant(sender.getId()));
+        return MessageResponse.from(message);
     }
 
     private Conversation forParticipant(long id, long userId) {
