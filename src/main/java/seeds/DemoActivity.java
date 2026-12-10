@@ -7,6 +7,11 @@ record DemoActivity(JdbcTemplate db, long luz, long tomi, long neighbor, long ad
     void populate(String scenario, long publication, OffsetDateTime created) {
         switch (scenario) {
             case "chat" -> {
+                db.update("""
+                        INSERT INTO sightings (publication_id, user_id, zone_id, seen_at, landmark, details)
+                        VALUES (?, ?, 'caba-almagro', ?, ?, ?)
+                        """, publication, tomi, created.plusHours(1), "Entrada de la plaza Almagro",
+                        "Vi una gata de pelaje gris que se escondió debajo de un banco.");
                 db.update("UPDATE publications SET contact_email = ?, contact_phone = ?, contact_public = true WHERE id = ?",
                         "luz@demo.example.invalid", "+54 11 0000 0000", publication);
                 long comment = db.queryForObject("""
