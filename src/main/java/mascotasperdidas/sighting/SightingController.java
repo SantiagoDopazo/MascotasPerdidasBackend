@@ -27,7 +27,8 @@ public class SightingController {
     @GetMapping("/api/public/publications/{id}/sightings")
     public PageResponse<SightingResponse> list(@PathVariable long id,
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "5") @Min(1) @Max(100) int size) {
-        return sightings.list(id, page, size);
+            @RequestParam(defaultValue = "5") @Min(1) @Max(100) int size,
+            @RequestParam(required = false) @Min(1) Long containingId) {
+        return sightings.list(id, page, size, containingId);
     }
 }
