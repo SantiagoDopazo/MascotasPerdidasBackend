@@ -1,7 +1,10 @@
 package mascotasperdidas.services;
 
+import java.time.temporal.ChronoUnit;
+import mascotasperdidas.api.dto.PublicationMatch;
+import mascotasperdidas.publication.PublicationType;
 import mascotasperdidas.api.dto.MapPublication;
-import mascotasperdidas.publication.PublicationMapRepository;
+import mascotasperdidas.publication.NearbyPublicationRepository;
 import mascotasperdidas.publication.SearchRadius;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -40,10 +43,10 @@ public class PublicationService {
     private final PublicationRepository publications;
 
     private final LocationService locations;
-    private final PublicationMapRepository maps;
+    private final NearbyPublicationRepository nearby;
 
-    public PublicationService(PublicationRepository publications, LocationService locations, PublicationMapRepository maps) {
-        this.maps = maps;
+    public PublicationService(PublicationRepository publications, LocationService locations, NearbyPublicationRepository nearby) {
+        this.nearby = nearby;
         this.locations = locations;
         this.publications = publications;
     }
@@ -96,7 +99,31 @@ public class PublicationService {
         if (filter.radius() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí un punto y un radio.");
         }
-        return maps.markers(PublicationSpecifications.publiclyVisible().and(PublicationSpecifications.matching(filter)));
+        return nearby.markers(PublicationSpecifications.publiclyVisible().and(PublicationSpecifications.matching(filter)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicationMatch> matches(long id) {
+        var source = publications.findById(id).filter(Publication::isPubliclyVisible)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var lost = source.getType() == PublicationType.LOST;
+        var opposite = lost ? PublicationType.FOUND : PublicationType.LOST;
+        var date = source.getOccurredAt().atZone(PUBLICATION_ZONE).toLocalDate();
+        var center = source.getLocation();
+        var radius = new SearchRadius(center.latitude(), center.longitude(), 10);
+        var filter = new PublicationFilter(source.getCharacteristics().species(), opposite, null, null,
+                lost ? date.atStartOfDay(PUBLICATION_ZONE).toInstant() : null,
+                lost ? null : date.plusDays(1).atStartOfDay(PUBLICATION_ZONE).toInstant(), radius);
+        var visible = PublicationSpecifications.publiclyVisible().and(PublicationSpecifications.matching(filter));
+        var candidates = nearby.closestMatches(visible.and((root, query, cb) ->
+                cb.notEqual(root.get("author").get("id"), source.getAuthor().getId())), radius, opposite, 5);
+        return candidates.stream().map(candidate -> {
+            var candidateDate = candidate.occurredAt().atZone(PUBLICATION_ZONE).toLocalDate();
+            return new PublicationMatch(candidate.id(), candidate.title(), candidate.type(), candidate.species(),
+                    candidate.coverUrl(), new AutorResponse(candidate.authorId(), candidate.authorName()),
+                    candidateDate, SearchRadius.distanceMeters(candidate.proximity()),
+                    Math.abs(ChronoUnit.DAYS.between(date, candidateDate)));
+        }).toList();
     }
 
     private PublicationFilter filter(PublicacionFiltro request) {
