@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import mascotasperdidas.api.dto.PublicacionRequest;
+import mascotasperdidas.api.dto.PublicationEdit;
 import mascotasperdidas.user.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,13 +36,24 @@ public class PublicationImages {
         }
         var urls = files.stream().map(file -> PATH + UUID.randomUUID()).toList();
         long id = publications.create(author, request, urls);
+        storePhotos(id, files, urls);
+        return id;
+    }
+
+    @Transactional
+    public void edit(long id, User author, PublicationEdit edit, List<MultipartFile> files) {
+        var urls = files.stream().map(file -> PATH + UUID.randomUUID()).toList();
+        publications.edit(id, author, edit, urls);
+        storePhotos(id, files, urls);
+    }
+
+    private void storePhotos(long id, List<MultipartFile> files, List<String> urls) {
         entities.flush();
         for (int i = 0; i < files.size(); i++) {
             int updated = jdbc.update("UPDATE photos SET jpeg = ? WHERE publication_id = ? AND url = ?",
                     jpeg(files.get(i)), id, urls.get(i));
             if (updated != 1) throw new IllegalStateException("No se pudo guardar la foto");
         }
-        return id;
     }
 
     private byte[] jpeg(MultipartFile file) {
@@ -79,4 +91,3 @@ public class PublicationImages {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }
-

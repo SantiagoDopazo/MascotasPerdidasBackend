@@ -4,6 +4,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import mascotasperdidas.api.dto.CommentRequest;
+import mascotasperdidas.api.dto.ClosePublicationRequest;
+import mascotasperdidas.api.dto.PublicationEdit;
+import org.springframework.web.bind.annotation.PutMapping;
 import mascotasperdidas.api.dto.CommentResponse;
 import mascotasperdidas.api.dto.PageResponse;
 import mascotasperdidas.api.dto.PublicacionFiltro;
@@ -61,6 +64,19 @@ public class UserPublicationsController {
         return new PublicationCreatedResponse(images.create(principal.getUser(), request, photos));
     }
 
+    @GetMapping("/{id}/edit")
+    public PublicationEdit editForm(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal) {
+        return publications.editForm(id, principal.getUser());
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void edit(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
+            @Valid @RequestPart("publication") PublicationEdit edit,
+            @RequestPart(value = "photos", required = false) List<MultipartFile> photos) {
+        images.edit(id, principal.getUser(), edit, photos == null ? List.of() : photos);
+    }
+
     @PostMapping("/{id}/comments")
     @ResponseStatus(HttpStatus.CREATED)
     public CommentResponse createComment(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
@@ -70,8 +86,9 @@ public class UserPublicationsController {
 
     @PostMapping("/{id}/close")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void close(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal) {
-        publications.close(id, principal.getUser());
+    public void close(@PathVariable long id, @AuthenticationPrincipal UserDetailsImpl principal,
+            @Valid @RequestBody(required = false) ClosePublicationRequest request) {
+        publications.close(id, principal.getUser(), request == null ? null : request.outcome());
     }
 
     @GetMapping(value = "/{id}/photos/{photoId}", produces = MediaType.IMAGE_JPEG_VALUE)
@@ -94,4 +111,3 @@ public class UserPublicationsController {
         return publications.listByAuthor(principal.getUser().getId(), filter, page, size);
     }
 }
-
