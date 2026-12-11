@@ -13,6 +13,7 @@ public record PublicacionFiltro(
         String zoneId,
         String areaId,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
+        Double latitude, Double longitude, Double radiusKm) {
 }
 
