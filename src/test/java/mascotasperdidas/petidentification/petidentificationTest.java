@@ -13,10 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+@EnabledIfSystemProperty(named = "petIdentificationIT", matches = "true")
 @SpringBootTest
 @ActiveProfiles("local")
 class PetIdentificationTest {
@@ -24,7 +26,7 @@ class PetIdentificationTest {
     @Autowired
     private PetIdentification petIdentification;
 
-    private List<MultipartFile> images;
+    private List<Resource> images;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -34,24 +36,11 @@ class PetIdentificationTest {
             images = files
                 .filter(Files::isRegularFile)
                 .sorted()
-                .map(this::toMultipartFile)
+                .<Resource>map(FileSystemResource::new)
                 .toList();
         }
 
         assertFalse(images.isEmpty(), "No images found in test directory");
-    }
-
-    private MultipartFile toMultipartFile(Path path) {
-        try {
-            return new MockMultipartFile(
-                "images",
-                path.getFileName().toString(),
-                "image/jpeg",
-                Files.readAllBytes(path)
-            );
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Test
@@ -131,3 +120,4 @@ class PetIdentificationTest {
         }
     }
 }
+

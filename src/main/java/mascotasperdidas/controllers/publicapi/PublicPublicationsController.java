@@ -3,6 +3,9 @@ package mascotasperdidas.controllers.publicapi;
 import java.util.List;
 import mascotasperdidas.api.dto.MapPublication;
 import mascotasperdidas.api.dto.PublicationMatch;
+import mascotasperdidas.api.dto.SimilarPublication;
+import mascotasperdidas.services.SimilarPublicationService;
+import org.springframework.http.ResponseEntity;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import mascotasperdidas.api.dto.CommentResponse;
@@ -26,7 +29,11 @@ public class PublicPublicationsController {
 
     private final CommentService comments;
 
-    public PublicPublicationsController(PublicationService publications, CommentService comments) {
+    private final SimilarPublicationService similar;
+
+    public PublicPublicationsController(PublicationService publications, CommentService comments,
+            SimilarPublicationService similar) {
+        this.similar = similar;
         this.comments = comments;
         this.publications = publications;
     }
@@ -46,6 +53,13 @@ public class PublicPublicationsController {
     @GetMapping("/{id}/matches")
     public List<PublicationMatch> matches(@PathVariable long id) {
         return publications.matches(id);
+    }
+
+    @GetMapping("/{id}/similar")
+    public ResponseEntity<List<SimilarPublication>> similar(@PathVariable long id) {
+        var search = similar.search(id);
+        return search.processing() ? ResponseEntity.accepted().header("Retry-After", "3").body(search.items())
+                : ResponseEntity.ok(search.items());
     }
 
     @GetMapping("/{id}/comments")

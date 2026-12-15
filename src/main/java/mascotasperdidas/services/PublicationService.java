@@ -40,7 +40,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PublicationService {
-    private static final ZoneId PUBLICATION_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
+    static final ZoneId PUBLICATION_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
     private static final Sort FEED_ORDER = Sort.by(Sort.Direction.DESC, "createdAt", "id");
     private final PublicationRepository publications;
 
@@ -230,3 +230,4 @@ public class PublicationService {
                 status == null ? null : publication.getClosureOutcome());
     }
 }
+

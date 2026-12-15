@@ -7,6 +7,7 @@ import mascotasperdidas.petidentification.PetIdentity;
 import mascotasperdidas.publication.Species;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -15,19 +16,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
 
 @Service
 public class PetIdentificationHTTP implements PetIdentification {
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+    private final String pythonApiUrl;
 
-    @Value("${python.api.base-url}")
-    private String pythonApiUrl;
+    public PetIdentificationHTTP(@Value("${python.api.base-url:}") String pythonApiUrl) {
+        this.pythonApiUrl = pythonApiUrl.replaceFirst("/+$", "");
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(30000);
+        this.restTemplate = new RestTemplate(factory);
+    }
 
     @Override
     public CompletableFuture<List<PetIdentity>> identifyPetAsync(
-        List<MultipartFile> images,
+        List<Resource> images,
         Species petType
     ) {
         return CompletableFuture.supplyAsync(
@@ -38,13 +45,13 @@ public class PetIdentificationHTTP implements PetIdentification {
 
     @Override
     public List<PetIdentity> identifyPet(
-        List<MultipartFile> images,
+        List<Resource> images,
         Species petType
     ) {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
-        for (MultipartFile image : images) {
-            body.add("images", image.getResource());
+        for (Resource image : images) {
+            body.add("images", image);
         }
 
         body.add("pet_type", petType.name());
@@ -63,3 +70,4 @@ public class PetIdentificationHTTP implements PetIdentification {
         ).getBody();
     }
 }
+

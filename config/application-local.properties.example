@@ -16,3 +16,7 @@ spring.datasource.password=CAMBIAR_POR_TU_PASSWORD_LOCAL
 # Ajustá esta dirección si Vite usa otro puerto.
 # app.confirmation.page=http://localhost:5173/confirmar.html
 
+# Comparación visual. En pet-identification, con los modelos descargados y la venv activa,
+# ejecutar uvicorn Controller.api:app --app-dir src. Para otro destino definir PYTHON_API_BASE_URL.
+# python.api.base-url=http://127.0.0.1:8000
+
