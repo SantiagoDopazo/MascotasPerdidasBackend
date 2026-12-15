@@ -233,18 +233,31 @@ revisar que PostgreSQL esté iniciado y que la URL tenga el puerto correcto.
 
 ### Probar la aplicación con varias cuentas
 
-Ejecutar `make seed` para cargar 33 avisos con 130 fotos y fechas relativas al día de la carga.
-Al repetirlo, se reponen los avisos de la demo y sus comentarios, conversaciones, notificaciones y reportes.
-Las tres cuentas de la tabla vuelven a tener la clave local `Mascotas-Demo-2026`.
+Ejecutar `make seed` para cargar cinco cuentas confirmadas con la clave local `pets1234`.
+Cada cuenta tiene tres avisos. De los 15 avisos con 35 fotos, 13 son públicos.
+Al repetir el comando se reponen los avisos de la demo y su actividad. Cada aviso se identifica
+por sus fotos originales. Si las reemplazás todas, la próxima carga conserva tu versión y crea
+otro aviso con las fotos de la demo. Si un correo ya pertenece a una cuenta con otros datos
+de acceso, la operación se cancela sin modificarla.
 
-| Cuenta | Recorrido |
+**`make seed-reset` borra todas las cuentas, registros pendientes, avisos y actividad de la app**
+antes de cargar la demo. Conserva el catálogo territorial. Hacer un respaldo antes de usarlo.
+Ambos comandos requieren `mascotas_perdidas` en `localhost:5432`.
+
+| Cuenta | Qué probar |
 | --- | --- |
-| `luz@demo.example.invalid` | Publicó **Nagini**. Tiene un comentario de Tomi, un chat para continuar y contacto público. En su perfil figuran **Freya**, cerrada con el chat disponible, y **Aria**, retirada por moderación. |
-| `tomi@demo.example.invalid` | Puede responderle a Luz desde Mensajes y ver la notificación de su respuesta. Publicó **Lara** hoy y puede cerrarla desde su perfil. Su email de contacto es visible al iniciar sesión. |
-| `moderacion@demo.example.invalid` | En **Administración → Reportes**, **Olavo** tiene dos pendientes y **Coco** uno. Se puede filtrar por categoría, descartar uno o retirar un aviso. La cuenta también permite probar el catálogo territorial. |
+| `santiago.dopazo@pets.com` | Administrador. En **Administración → Reportes** hay dos pendientes sobre **Olavo** y uno sobre **Coco**. También puede administrar zonas. |
+| `melina@pets.com` | **Nagini** tiene contacto público, comentarios, un avistamiento y un chat con Juli. **Freya** ya volvió a casa y conserva su conversación. |
+| `juli@pets.com` | Tiene un mensaje sin leer de Melina. Puede responder y consultar el aviso **Gata gris en Almagro**. |
+| `aylen@pets.com` | Tiene la bandeja vacía. Puede editar o cerrar **Lara**, cuyo contacto requiere iniciar sesión, y ver **Aria** retirada por moderación. |
+| `gaston@pets.com` | Publicó **Perrita en Caballito** y **Chimuelo**, perdido hace más de un mes. Puede consultar el chat de **Freya**. |
 
-Para probar un reporte nuevo, entrar como Tomi y reportar **Nagini**. Comprobarlo desde Moderación.
-Para probar un cierre, abrir **Lara** como visitante y cerrarla como Tomi. Al volver a abrir el detalle público deja de estar disponible.
+Para probar **Ver similares**, iniciar el backend con `make start`. En otra terminal, desde
+`pet-identification` con su entorno virtual activo y los modelos instalados, ejecutar
+`python -m uvicorn Controller.api:app --app-dir src`. Esperar a que se procesen las fotos.
+Buscar **Nagini** y **Gata gris en Almagro**, o **Fiona** y **Perrita en Caballito**.
+Cada par usa fotos distintas de la misma mascota en avisos de pérdida y hallazgo de dos personas.
+**Ringo** permite probar el caso en que el modelo local no detecta una mascota.
 Las situaciones, los datos de contacto y las ubicaciones son de demostración.
 
 ### Comandos habituales
@@ -255,6 +268,7 @@ Las situaciones, los datos de contacto y las ubicaciones son de demostración.
 | `make start` | Iniciar el backend en el puerto 8080 |
 | `make test` | Ejecutar los tests contra PostgreSQL local |
 | `make seed` | Reponer los escenarios de prueba en `mascotas_perdidas` de localhost:5432 |
+| `make seed-reset` | Reemplazar todas las cuentas y la actividad local por la demo conservando el catálogo territorial |
 | `make build` | Ejecutar tests y generar `target/mascotas-perdidas-backend-0.0.1-SNAPSHOT.jar` |
 | `make help` | Mostrar los comandos disponibles |
 

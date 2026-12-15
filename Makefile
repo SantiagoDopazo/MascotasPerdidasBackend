@@ -8,7 +8,7 @@ else
 MVNW := sh ./mvnw
 endif
 
-.PHONY: setup start db-reset seed test build help
+.PHONY: setup start db-reset seed seed-reset test build help
 
 setup:
 ifeq ($(OS),Windows_NT)
@@ -23,8 +23,11 @@ start:
 db-reset:
 	$(MVNW) clean spring-boot:run "-Dspring-boot.run.main-class=database.LocalDatabaseReset"
 
+seed-reset: SEED_ARGS := "-Dspring-boot.run.arguments=--replace-data"
+seed-reset: seed
+
 seed:
-	$(MVNW) spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.main-class=seeds.FeedSeeds"
+	$(MVNW) spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.main-class=seeds.FeedSeeds" $(SEED_ARGS)
 
 test:
 	$(MVNW) test
@@ -37,5 +40,6 @@ help:
 	@echo "make start - Iniciar el backend con el perfil local"
 	@echo "make db-reset - Borrar los datos locales y aplicar todas las migraciones con Flyway"
 	@echo "make seed  - Reponer los avisos, las cuentas y los recorridos de la demo local"
+	@echo "make seed-reset - Reemplazar las cuentas y los datos de la app por la demo, conservando las zonas"
 	@echo "make test  - Verificar la conexion a PostgreSQL"
 	@echo "make build - Ejecutar tests y generar el JAR"
