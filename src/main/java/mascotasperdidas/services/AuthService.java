@@ -5,9 +5,12 @@ import mascotasperdidas.dominio.Rol;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRole;
 import mascotasperdidas.user.UserRepository;
+import mascotasperdidas.user.PendingRegistrationRepository;
+import mascotasperdidas.user.PendingRegistrationRepository.Registration;
 import mascotasperdidas.security.JwtService;
 import mascotasperdidas.security.UserDetailsImpl;
 import java.sql.SQLException;
+import java.time.Instant;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,12 +30,15 @@ public class AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final EmailConfirmationService confirmations;
+    private final PendingRegistrationRepository pending;
 
     public AuthService(AuthenticationManager authenticationManager,
                        UserRepository userRepository,
                        JwtService jwtService,
                        PasswordEncoder passwordEncoder,
-                       EmailConfirmationService confirmations) {
+                       EmailConfirmationService confirmations,
+                       PendingRegistrationRepository pending) {
+        this.pending = pending;
         this.confirmations = confirmations;
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
@@ -41,7 +47,15 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        User user = authenticate(request);
+        User user;
+        try {
+            user = authenticate(request);
+        } catch (BadCredentialsException invalid) {
+            if (pendingCredentialsMatch(request)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Confirmá tu correo antes de iniciar sesión.");
+            }
+            throw invalid;
+        }
         requireConfirmed(user);
 
         String accessToken = jwtService.generateAccessToken(user.getEmail());
@@ -65,31 +79,53 @@ public class AuthService {
         }
     }
 
-    public void resendConfirmation(LoginRequest request) {
-        User user = authenticate(request);
-        confirmations.resend(user.getEmail());
+    private boolean pendingCredentialsMatch(LoginRequest request) {
+        return pending.findPasswordHash(request.email())
+                .map(hash -> passwordEncoder.matches(request.password(), hash))
+                .orElse(false);
     }
 
     @Transactional
-    public UsuarioResponse register(RegisterRequest request) {
-        return createAccount(request, UserRole.USER);
+    public void resendConfirmation(LoginRequest request) {
+        var registration = pending.lockByEmail(request.email());
+        if (registration.isEmpty() || userRepository.existsByEmail(request.email())) {
+            authenticate(request);
+            return;
+        }
+        if (!passwordEncoder.matches(request.password(), registration.get().passwordHash())) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+        confirmations.send(registration.get());
+    }
+
+    @Transactional
+    public RegistrationResponse register(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.email()) || userRepository.existsByName(request.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email o usuario ya está registrado.");
+        }
+        pending.removeExpired(Instant.now());
+        confirmations.send(new Registration(request.username(), request.email(), encodedPassword(request)));
+        return new RegistrationResponse(request.email(), "PENDING_CONFIRMATION");
+    }
+
+    @Transactional
+    public void confirm(String token) {
+        Registration registration = confirmations.consume(token);
+        saveAccount(User.confirmedUser(registration.username(), registration.email(), registration.passwordHash()));
     }
 
     public UsuarioResponse createAdministrator(RegisterRequest request) {
-        return createAccount(request, UserRole.ADMIN);
+        return saveAccount(new User(request.username(), request.email(), encodedPassword(request), UserRole.ADMIN));
     }
 
-    private UsuarioResponse createAccount(RegisterRequest request, UserRole role) {
+    private String encodedPassword(RegisterRequest request) {
         if (request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña supera los 72 bytes.");
         }
-        User newUser = new User(
-                request.username(),
-                request.email(),
-                passwordEncoder.encode(request.password()),
-                role
-        );
+        return passwordEncoder.encode(request.password());
+    }
 
+    private UsuarioResponse saveAccount(User newUser) {
         try {
             userRepository.save(newUser);
         } catch (DataIntegrityViolationException ex) {
@@ -99,7 +135,6 @@ public class AuthService {
             throw ex;
         }
 
-        if (!newUser.isConfirmed()) confirmations.send(newUser);
         return userResponse(newUser);
     }
 

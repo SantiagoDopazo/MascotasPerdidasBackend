@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class PublicationContactTest {
-    @Autowired jakarta.persistence.EntityManager entities;
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired ZoneRepository zones;
@@ -34,11 +33,7 @@ class PublicationContactTest {
     @ValueSource(booleans = {false, true})
     void enforcesContactVisibilityAtTheApi(boolean contactPublic) throws Exception {
         var author = users.save(new User("Autor contacto", "author@example.test", "test-hash"));
-        var reader = new User("Lector contacto", "reader@example.test", "test-hash");
-        reader.issueConfirmation("contact-test", Instant.now().plusSeconds(300));
-        users.saveAndFlush(reader);
-        users.confirm("contact-test", Instant.now());
-        entities.refresh(reader);
+        var reader = users.save(User.confirmedUser("Lector contacto", "reader@example.test", "test-hash"));
         var zone = zones.save(new Zone("test-contact", "Zona de prueba", "CABA"));
         var pet = new PetCharacteristics(Species.DOG, PetSize.SMALL, "negro", "");
         String contact = "contact@example.test";

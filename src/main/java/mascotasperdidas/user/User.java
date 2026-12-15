@@ -9,7 +9,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,19 +37,10 @@ public class User {
     @Column(nullable = false)
     private boolean confirmed;
 
-    @Column(name = "confirmation_hash", length = 64)
-    private String confirmationHash;
-
-    @Column(name = "confirmation_expires_at")
-    private Instant confirmationExpiresAt;
-
-    public void issueConfirmation(String hash, Instant expiresAt) {
-        this.confirmationHash = hash;
-        this.confirmationExpiresAt = expiresAt;
-    }
-
-    public Instant getConfirmationExpiresAt() {
-        return confirmationExpiresAt;
+    public static User confirmedUser(String name, String email, String passwordHash) {
+        User user = new User(name, email, passwordHash);
+        user.confirmed = true;
+        return user;
     }
 
     public boolean isConfirmed() {

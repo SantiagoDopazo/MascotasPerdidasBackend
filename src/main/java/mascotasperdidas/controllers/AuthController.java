@@ -3,7 +3,6 @@ package mascotasperdidas.controllers;
 import jakarta.validation.Valid;
 import mascotasperdidas.api.dto.*;
 import mascotasperdidas.services.AuthService;
-import mascotasperdidas.services.EmailConfirmationService;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,10 +15,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    private final EmailConfirmationService confirmations;
-
-    public AuthController(AuthService authService, EmailConfirmationService confirmations) {
-        this.confirmations = confirmations;
+    public AuthController(AuthService authService) {
         this.authService = authService;
     }
 
@@ -30,7 +26,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
-    public UsuarioResponse register(@Valid @RequestBody RegisterRequest request) {
+    public RegistrationResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
     }
 
@@ -38,7 +34,7 @@ public class AuthController {
 
     @PostMapping("/confirm")
     public ResponseEntity<Void> confirm(@Valid @RequestBody ConfirmationRequest request) {
-        confirmations.confirm(request.token());
+        authService.confirm(request.token());
         return ResponseEntity.noContent().build();
     }
 

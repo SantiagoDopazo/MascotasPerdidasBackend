@@ -3,7 +3,9 @@ package mascotasperdidas.services;
 import mascotasperdidas.api.dto.AuthResponse;
 import mascotasperdidas.api.dto.LoginRequest;
 import mascotasperdidas.api.dto.RegisterRequest;
-import mascotasperdidas.api.dto.UsuarioResponse;
+import mascotasperdidas.api.dto.RegistrationResponse;
+import mascotasperdidas.user.PendingRegistrationRepository;
+import mascotasperdidas.user.PendingRegistrationRepository.Registration;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
 import mascotasperdidas.security.JwtService;
@@ -13,15 +15,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -43,6 +42,8 @@ class AuthServiceTest {
 
     @Mock
     private EmailConfirmationService confirmations;
+    @Mock
+    private PendingRegistrationRepository pending;
 
     @InjectMocks
     private AuthService authService;
@@ -71,26 +72,27 @@ class AuthServiceTest {
     }
 
     @Test
-    void shouldRegisterSuccessfully() {
+    void shouldCreateUserOnlyAfterConfirmation() {
         RegisterRequest request = new RegisterRequest("juli", "juli@test.com", "soyuncrack");
 
         when(passwordEncoder.encode("soyuncrack")).thenReturn("contraseniaEncriptada");
 
-        UsuarioResponse response = authService.register(request);
+        RegistrationResponse response = authService.register(request);
 
-        assertNotNull(response);
-        assertEquals("juli", response.username());
-        verify(userRepository, times(1)).save(any(User.class));
-        verify(confirmations).send(argThat(user -> !user.isConfirmed()));
+        assertEquals("PENDING_CONFIRMATION", response.status());
+        Registration registration = new Registration("juli", "juli@test.com", "contraseniaEncriptada");
+        verify(userRepository, never()).save(any(User.class));
+        verify(confirmations).send(registration);
+
+        when(confirmations.consume("token")).thenReturn(registration);
+        authService.confirm("token");
+        verify(userRepository).save(argThat(user -> user.isConfirmed() && user.getEmail().equals(request.email())));
     }
 
     @Test
     void shouldThrowExceptionWhenRegisteringExistingEmail() {
         RegisterRequest request = new RegisterRequest("User", "existente@test.com", "password");
-        when(passwordEncoder.encode(request.password())).thenReturn("passwordHash");
-        SQLException duplicateEmail = new SQLException("Duplicate email", "23505");
-        when(userRepository.save(any(User.class)))
-                .thenThrow(new DataIntegrityViolationException("Duplicate email", duplicateEmail));
+        when(userRepository.existsByEmail(request.email())).thenReturn(true);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> authService.register(request));
