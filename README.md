@@ -234,7 +234,8 @@ revisar que PostgreSQL esté iniciado y que la URL tenga el puerto correcto.
 ### Probar la aplicación con varias cuentas
 
 Ejecutar `make seed` para cargar cinco cuentas confirmadas con la clave local `pets1234`.
-Cada cuenta tiene tres avisos. De los 15 avisos con 35 fotos, 13 son públicos.
+Juli tiene cuatro avisos y las demás cuentas tienen tres cada una.
+De los 16 avisos con 38 fotos, 14 son públicos.
 Al repetir el comando se reponen los avisos de la demo y su actividad. Cada aviso se identifica
 por sus fotos originales. Si las reemplazás todas, la próxima carga conserva tu versión y crea
 otro aviso con las fotos de la demo. Si un correo ya pertenece a una cuenta con otros datos
@@ -248,7 +249,7 @@ Ambos comandos requieren `mascotas_perdidas` en `localhost:5432`.
 | --- | --- |
 | `santiago.dopazo@pets.com` | Administrador. En **Administración → Reportes** hay dos pendientes sobre **Olavo** y uno sobre **Coco**. También puede administrar zonas. |
 | `melina@pets.com` | **Nagini** tiene contacto público, comentarios, un avistamiento y un chat con Juli. **Freya** ya volvió a casa y conserva su conversación. |
-| `juli@pets.com` | Tiene un mensaje sin leer de Melina. Puede responder y consultar el aviso **Gata gris en Almagro**. |
+| `juli@pets.com` | Tiene un mensaje sin leer de Melina. Puede responder, consultar **Gata gris en Almagro** y ver las tres fotos de **Rocco**, perdido cerca de Parque Centenario en Caballito. |
 | `aylen@pets.com` | Tiene la bandeja vacía. Puede editar o cerrar **Lara**, cuyo contacto requiere iniciar sesión, y ver **Aria** retirada por moderación. |
 | `gaston@pets.com` | Publicó **Perrita en Caballito** y **Chimuelo**, perdido hace más de un mes. Puede consultar el chat de **Freya**. |
 

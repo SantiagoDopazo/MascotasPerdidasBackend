@@ -102,6 +102,15 @@ public class FeedSeeds implements CommandLineRunner {
                 "Ringo salió detrás de otro perro. Avisen si pasó por su cuadra.",
                 "Blanco y marrón", "Manchas marrones en el lomo", "caba-boedo", -34.631, -58.4192,
                 "62610d8f-1b28-4408-a30d-6a6e6b2040f8");
+        post(juli, now, "Rocco", DOG, LOST, LARGE,
+                "Buscamos a Rocco. Se perdió cerca de Parque Centenario, en Caballito. "
+                        + "Es un perro grande de pelo corto y dorado, con orejas caídas y el hocico blanquecino. "
+                        + "Si lo viste, por favor mandanos un mensaje con la esquina y la hora. ¡Gracias!",
+                "Dorado claro", "Nariz rosada y pelo más claro alrededor del hocico. "
+                        + "En las fotos se lo ve con un collar gris y, en una de ellas, con arnés naranja y abrigo azul.",
+                "caba-caballito", -34.6064, -58.4358,
+                "e552118e-84f5-4c98-a73b-0ae5d1b12400", "2cdcf612-3dac-41da-9f1b-10fbaa1858a8",
+                "1d3c88a7-45d4-4f38-8cae-12109e4bc426");
 
         post(aylen, now.minusDays(5), "Fiona", DOG, LOST, SMALL,
                 "Fiona se soltó de la correa en Caballito. Responde a su nombre y se acerca despacio.",
