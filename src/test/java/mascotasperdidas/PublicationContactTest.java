@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -49,12 +50,17 @@ class PublicationContactTest {
                 .andExpect(contactPublic ? jsonPath("$.contact").value(contact) : jsonPath("$.contact").doesNotExist());
         mvc.perform(get("/api/user/publications/{id}", id))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/user/publications/{id}", id)
-                        .header("Authorization", "Bearer " + jwt.generateAccessToken(reader.getEmail())))
+        String bearer = "Bearer " + jwt.generateAccessToken(jwt.startSession(reader));
+        mvc.perform(get("/api/user/publications/{id}", id).header("Authorization", bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.contactPhone").value("+54 9 11 1234 5678"))
                 .andExpect(jsonPath("$.contactEmail").value("nuevo@example.test"))
                 .andExpect(jsonPath("$.contact").value(contact));
+
+        mvc.perform(post("/api/auth/logout").header("Authorization", bearer))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/user/publications/{id}", id).header("Authorization", bearer))
+                .andExpect(status().isUnauthorized());
     }
 }
 

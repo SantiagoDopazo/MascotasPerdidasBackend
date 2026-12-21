@@ -58,8 +58,9 @@ public class AuthService {
         }
         requireConfirmed(user);
 
-        String accessToken = jwtService.generateAccessToken(user.getEmail());
-        String refreshToken = jwtService.generateRefreshToken(user.getEmail());
+        var session = jwtService.startSession(user);
+        String accessToken = jwtService.generateAccessToken(session);
+        String refreshToken = jwtService.generateRefreshToken(session);
 
         return buildAuthResponse(user, accessToken, refreshToken);
     }
@@ -139,11 +140,14 @@ public class AuthService {
     }
 
     public AuthResponse refreshToken(String refreshToken) {
-        String userEmail = jwtService.readRefreshSubject(refreshToken);
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+        var session = jwtService.readRefreshSession(refreshToken);
+        User user = session.getUser();
         requireConfirmed(user);
-        return buildAuthResponse(user, jwtService.generateAccessToken(userEmail), refreshToken);
+        return buildAuthResponse(user, jwtService.generateAccessToken(session), refreshToken);
+    }
+
+    public void logout(String accessToken) {
+        jwtService.logout(accessToken);
     }
 
     private AuthResponse buildAuthResponse(User user, String accessToken, String refreshToken) {
