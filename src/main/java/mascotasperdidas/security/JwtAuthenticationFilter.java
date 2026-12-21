@@ -18,11 +18,9 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UserDetailsServiceImpl userDetailsService;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsServiceImpl userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
-        this.userDetailsService = userDetailsService;
     }
 
     @Override
@@ -40,10 +38,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
 
         try {
-            final String userEmail = jwtService.readAccessSubject(jwt);
-
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetailsImpl userDetails = userDetailsService.loadUserByUsername(userEmail);
+                UserDetailsImpl userDetails = new UserDetailsImpl(jwtService.readAccessUser(jwt));
 
                 if (userDetails.getUser().isConfirmed()) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

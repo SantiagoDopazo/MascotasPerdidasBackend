@@ -8,6 +8,7 @@ import mascotasperdidas.user.PendingRegistrationRepository;
 import mascotasperdidas.user.PendingRegistrationRepository.Registration;
 import mascotasperdidas.user.User;
 import mascotasperdidas.user.UserRepository;
+import mascotasperdidas.security.AuthSession;
 import mascotasperdidas.security.JwtService;
 import mascotasperdidas.security.UserDetailsImpl;
 import org.junit.jupiter.api.Test;
@@ -60,8 +61,10 @@ class AuthServiceTest {
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(authentication);
         when(authentication.getPrincipal()).thenReturn(userDetails);
 
-        when(jwtService.generateAccessToken("test@test.com")).thenReturn("tokenDeAccesoSimulado");
-        when(jwtService.generateRefreshToken("test@test.com")).thenReturn("tokenDeRefrescoSimulado");
+        var session = mock(AuthSession.class);
+        when(jwtService.startSession(user)).thenReturn(session);
+        when(jwtService.generateAccessToken(session)).thenReturn("tokenDeAccesoSimulado");
+        when(jwtService.generateRefreshToken(session)).thenReturn("tokenDeRefrescoSimulado");
 
         AuthResponse response = authService.login(request);
 
